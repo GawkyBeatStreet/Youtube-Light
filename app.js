@@ -2,6 +2,8 @@ import {
   LEARNING_GOALS,
   INITIAL_CHANNELS,
   INITIAL_VIDEOS,
+  TREND_RUBRICS,
+  CURATED_WHITELIST_CHANNELS,
   calmTitleTransform
 } from './data.js';
 
@@ -151,6 +153,10 @@ function loadState() {
     discoveryCache: {},
     recentDiscoveryChannels: [],
     blockedDiscoveryChannels: [],
+    enabledRubrics: TREND_RUBRICS.map((r) => r.id),
+    activeTrendRubric: 'all',
+    whitelistVideos: [],
+    resolvedChannelIds: {},
     budgets: {
       learningGoalMin: 45,
       entertainmentLimitMin: 30
@@ -193,6 +199,11 @@ function loadState() {
       hideWatchedDefaultV2: true,
       customGoals: Array.isArray(parsed.customGoals) ? parsed.customGoals : [],
       recentDiscoveryChannels: Array.isArray(parsed.recentDiscoveryChannels) ? parsed.recentDiscoveryChannels : [],
+      enabledRubrics: Array.isArray(parsed.enabledRubrics) ? parsed.enabledRubrics : TREND_RUBRICS.map((r) => r.id),
+      activeTrendRubric: parsed.activeTrendRubric || 'all',
+      whitelistVideos: Array.isArray(parsed.whitelistVideos) ? parsed.whitelistVideos : [],
+      resolvedChannelIds:
+        parsed.resolvedChannelIds && typeof parsed.resolvedChannelIds === 'object' ? parsed.resolvedChannelIds : {},
       playbackProgress:
         parsed.playbackProgress && typeof parsed.playbackProgress === 'object' ? parsed.playbackProgress : {},
       blockedShorts: Array.isArray(parsed.blockedShorts) ? parsed.blockedShorts : [],
@@ -269,6 +280,11 @@ const els = {
   btnRefreshAlgo: document.getElementById('btn-refresh-algo'),
   continueWatchingSection: document.getElementById('continue-watching-section'),
   continueWatchingGrid: document.getElementById('continue-watching-grid'),
+  trendSection: document.getElementById('trend-section'),
+  trendSectionTitle: document.getElementById('trend-section-title'),
+  trendRubricPills: document.getElementById('trend-rubric-pills'),
+  trendVideoGrid: document.getElementById('trend-video-grid'),
+  homeSubsTitle: document.getElementById('home-subs-title'),
   algorithmVideoGrid: document.getElementById('algorithm-video-grid'),
   entertainmentLockNotice: document.getElementById('entertainment-lock-notice'),
   // Wissens-Entdecker
@@ -377,6 +393,7 @@ const els = {
   inputObsidianFolder: document.getElementById('input-obsidian-folder'),
   btnPickObsidianDir: document.getElementById('btn-pick-obsidian-dir'),
   obsidianDirStatus: document.getElementById('obsidian-dir-status'),
+  whitelistRubricToggles: document.getElementById('whitelist-rubric-toggles'),
   btnSaveApiConfig: document.getElementById('btn-save-api-config'),
   btnGoogleLogin: document.getElementById('btn-google-login'),
   btnFetchUuUploads: document.getElementById('btn-fetch-uu-uploads')
@@ -403,6 +420,7 @@ function getDisplayTitle(video) {
 function findVideoById(videoId) {
   return (
     state.videos.find((v) => v.id === videoId) ||
+    (state.whitelistVideos || []).find((v) => v.id === videoId) ||
     (state.discoveryResults || []).find((v) => v.id === videoId) ||
     null
   );
@@ -1173,7 +1191,11 @@ function openVideoInWorkspace(videoId) {
     saveActiveVideoProgress(true);
   }
 
-  const effectiveCat = video.isDiscovery ? 'learning' : getChannelCategory(video.channelHandle);
+  const effectiveCat = video.isDiscovery
+    ? 'learning'
+    : video.isWhitelist && (video.category === 'learning' || video.category === 'entertainment')
+    ? video.category
+    : getChannelCategory(video.channelHandle);
   if (effectiveCat === 'entertainment') {
     if (isEntertainmentUsedUpFor(video.id)) {
       alert(
@@ -1614,15 +1636,26 @@ function attachVideoCardHandlers(container) {
       e.stopPropagation();
       const handle = btn.dataset.filterChannel;
       if (!handle) return;
-      const chCat = getChannelCategory(handle);
-      if (chCat === 'learning' || chCat === 'entertainment') {
-        if (state.mode !== chCat) setMode(chCat);
+      const subChannel = state.channels.find((c) => c.handle === handle);
+      if (subChannel) {
+        const chCat = getChannelCategory(handle);
+        if (chCat === 'learning' || chCat === 'entertainment') {
+          if (state.mode !== chCat) setMode(chCat);
+        }
+        renderFeedChannelFilter();
+        if (els.feedChannelFilter) {
+          els.feedChannelFilter.value = handle;
+        }
+        setTab('feed');
+        renderVideoViews();
+        return;
       }
-      renderFeedChannelFilter();
-      if (els.feedChannelFilter) {
-        els.feedChannelFilter.value = handle;
-      }
-      setTab('feed');
+
+      // Kuratierter Whitelist-Kanal: auf Startseite danach filtern
+      const label = btn.textContent.trim();
+      if (els.globalSearchInput) els.globalSearchInput.value = label;
+      if (els.algoSearchInput) els.algoSearchInput.value = label;
+      setTab('algorithm');
       renderVideoViews();
     });
   });
@@ -1647,23 +1680,116 @@ function bindLockHandlers(container) {
   container.querySelector('[data-lock-open-dashboard]')?.addEventListener('click', () => setTab('dashboard'));
 }
 
+function renderTrendSection(inProgressIds, query) {
+  if (!els.trendSection || !els.trendVideoGrid) return;
+
+  const enabledSet = new Set(state.enabledRubrics || []);
+  const modeRubrics = TREND_RUBRICS.filter((r) => r.category === state.mode && enabledSet.has(r.id));
+  if (modeRubrics.length === 0) {
+    els.trendSection.classList.add('hidden');
+    if (els.homeSubsTitle) els.homeSubsTitle.classList.add('hidden');
+    return;
+  }
+
+  const validRubricIds = new Set(modeRubrics.map((r) => r.id));
+  if (state.activeTrendRubric !== 'all' && !validRubricIds.has(state.activeTrendRubric)) {
+    state.activeTrendRubric = 'all';
+  }
+
+  if (els.trendSectionTitle) {
+    els.trendSectionTitle.textContent =
+      state.mode === 'learning' ? '🌍 Heute aktuell & empfohlen' : '🏎️ Sport & Highlights (kuratiert)';
+  }
+
+  if (els.trendRubricPills) {
+    const pills = [
+      `<button type="button" class="goal-chip ${state.activeTrendRubric === 'all' ? 'active' : ''}" data-trend-rubric="all">Alle</button>`,
+      ...modeRubrics.map(
+        (r) =>
+          `<button type="button" class="goal-chip ${state.activeTrendRubric === r.id ? 'active' : ''}" data-trend-rubric="${escapeHtml(r.id)}">${escapeHtml(r.label)}</button>`
+      )
+    ];
+    els.trendRubricPills.innerHTML = pills.join('');
+    els.trendRubricPills.querySelectorAll('[data-trend-rubric]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTrendRubric = btn.dataset.trendRubric || 'all';
+        saveState();
+        renderVideoViews();
+      });
+    });
+  }
+
+  const watchedSet = new Set(state.watchedIds || []);
+  const blockedSet = new Set((state.blockedDiscoveryChannels || []).map((s) => String(s).toLowerCase()));
+  const qLower = (query || '').toLowerCase();
+
+  const matching = (state.whitelistVideos || [])
+    .filter((v) => {
+      if (!validRubricIds.has(v.rubric)) return false;
+      if (state.activeTrendRubric !== 'all' && v.rubric !== state.activeTrendRubric) return false;
+      if (inProgressIds.has(v.id)) return false;
+      if (state.hideWatched && watchedSet.has(v.id)) return false;
+      if (blockedSet.has((v.channelHandle || '').toLowerCase()) || blockedSet.has((v.channelName || '').toLowerCase())) {
+        return false;
+      }
+      if (qLower) {
+        const hay = `${v.calmTitle} ${v.originalTitle} ${v.channelName} ${v.topic}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0));
+
+  // Vielfalt sichern: max. 2 Videos pro kuratiertem Kanal, insgesamt bis zu 8 aktuelle Videos
+  const perCh = {};
+  const picked = [];
+  for (const v of matching) {
+    const k = (v.channelHandle || v.channelName || '').toLowerCase();
+    perCh[k] = (perCh[k] || 0) + 1;
+    if (perCh[k] <= 2) {
+      picked.push(v);
+      if (picked.length >= 8) break;
+    }
+  }
+
+  if (picked.length === 0) {
+    if ((state.whitelistVideos || []).some((v) => validRubricIds.has(v.rubric))) {
+      els.trendSection.classList.remove('hidden');
+      els.trendVideoGrid.innerHTML = `<div class="panel-card"><h3>Keine neuen Videos in dieser Rubrik</h3><p class="panel-hint">Wähle „Alle“ oder aktualisiere den Feed.</p></div>`;
+      if (els.homeSubsTitle) els.homeSubsTitle.classList.remove('hidden');
+    } else {
+      els.trendSection.classList.add('hidden');
+      if (els.homeSubsTitle) els.homeSubsTitle.classList.add('hidden');
+    }
+    return;
+  }
+
+  els.trendSection.classList.remove('hidden');
+  if (els.homeSubsTitle) els.homeSubsTitle.classList.remove('hidden');
+  els.trendVideoGrid.innerHTML = picked.map((v) => createVideoCardHtml(v)).join('');
+  attachVideoCardHandlers(els.trendVideoGrid);
+}
+
 function renderVideoViews() {
   const locked = isEntertainmentLocked();
 
-  // 1. Startseite (Weiterschauen + Haupt-Grid)
+  // 1. Startseite (Weiterschauen + Trends/News/Sport + Abos)
   if (locked) {
     els.entertainmentLockNotice.innerHTML = renderLockNoticeHtml();
     els.entertainmentLockNotice.classList.remove('hidden');
     bindLockHandlers(els.entertainmentLockNotice);
     if (els.continueWatchingSection) els.continueWatchingSection.classList.add('hidden');
+    if (els.trendSection) els.trendSection.classList.add('hidden');
+    if (els.homeSubsTitle) els.homeSubsTitle.classList.add('hidden');
     els.algorithmVideoGrid.innerHTML = '';
   } else {
     els.entertainmentLockNotice.classList.add('hidden');
     const query = ((els.globalSearchInput?.value || els.algoSearchInput?.value) || '').trim();
+    const allInMode = [...state.videos, ...(state.whitelistVideos || [])];
     const inProgress = !query
-      ? state.videos
+      ? allInMode
           .filter((v) => {
-            const cat = getChannelCategory(v.channelHandle);
+            const cat = v.isWhitelist ? v.category : getChannelCategory(v.channelHandle);
             return cat === state.mode && getResumeSeconds(v.id, v.durationSec) > 0;
           })
           .sort((a, b) => (state.playbackProgress?.[b.id]?.updatedAt || 0) - (state.playbackProgress?.[a.id]?.updatedAt || 0))
@@ -1682,11 +1808,13 @@ function renderVideoViews() {
     }
 
     const inProgressIds = new Set(inProgress.map((v) => v.id));
+    renderTrendSection(inProgressIds, query);
+
     const algoVideos = getFilteredVideos({ applyFloodBrake: true, sortByScore: true }).filter(
       (v) => !inProgressIds.has(v.id)
     );
 
-    if (algoVideos.length === 0 && inProgress.length === 0) {
+    if (algoVideos.length === 0 && inProgress.length === 0 && (els.trendSection?.classList.contains('hidden') ?? true)) {
       els.algorithmVideoGrid.innerHTML = `<div class="panel-card"><h3>Keine Treffer</h3><p class="panel-hint">Passe Interessen, Suche oder Filter an — oder drücke oben Enter, um auf YouTube danach zu suchen.</p></div>`;
     } else {
       els.algorithmVideoGrid.innerHTML = algoVideos.map((v) => createVideoCardHtml(v)).join('');
@@ -2096,6 +2224,192 @@ function setFeedRefreshButtonsLoading(loading) {
   }
 }
 
+function renderWhitelistRubricToggles() {
+  if (!els.whitelistRubricToggles) return;
+  const enabled = new Set(state.enabledRubrics || []);
+  els.whitelistRubricToggles.innerHTML = TREND_RUBRICS.map(
+    (r) => `
+      <label class="toggle-chip">
+        <input type="checkbox" data-rubric-toggle="${escapeHtml(r.id)}" ${enabled.has(r.id) ? 'checked' : ''} />
+        <span>${escapeHtml(r.label)}</span>
+      </label>
+    `
+  ).join('');
+
+  els.whitelistRubricToggles.querySelectorAll('[data-rubric-toggle]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const id = chk.dataset.rubricToggle;
+      const set = new Set(state.enabledRubrics || []);
+      if (chk.checked) set.add(id);
+      else set.delete(id);
+      state.enabledRubrics = Array.from(set);
+      saveState();
+      renderVideoViews();
+    });
+  });
+}
+
+async function resolveChannelIdForHandle(ch) {
+  if (ch.channelId && ch.channelId.startsWith('UC')) return ch.channelId;
+  const cached = state.resolvedChannelIds?.[ch.handle];
+  if (cached && cached.startsWith('UC')) return cached;
+  if (!ch.handle || !ch.handle.startsWith('@')) return null;
+
+  try {
+    const data = await ytApiFetch(
+      `https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=${encodeURIComponent(ch.handle)}`
+    );
+    const id = data.items?.[0]?.id;
+    if (id && id.startsWith('UC')) {
+      state.resolvedChannelIds = { ...(state.resolvedChannelIds || {}), [ch.handle]: id };
+      return id;
+    }
+  } catch {
+    // Handle konnte nicht aufgelöst werden
+  }
+  return null;
+}
+
+function matchesWhitelistChannelRules(ch, rawTitle, durationSec) {
+  if (durationSec > 0 && durationSec < 60) return false;
+  if (ch.minDurationSec && durationSec > 0 && durationSec < ch.minDurationSec) return false;
+  if (ch.maxDurationSec && durationSec > ch.maxDurationSec) return false;
+  if (ch.titleInclude) {
+    const inc = new RegExp(ch.titleInclude, 'i');
+    if (!inc.test(rawTitle)) return false;
+  }
+  if (ch.titleExclude) {
+    const exc = new RegExp(ch.titleExclude, 'i');
+    if (exc.test(rawTitle)) return false;
+  }
+  return true;
+}
+
+async function fetchCuratedWhitelistVideos() {
+  const enabledSet = new Set(state.enabledRubrics || []);
+  const blockedLower = new Set((state.blockedDiscoveryChannels || []).map((s) => String(s).toLowerCase()));
+  const activeWhitelist = CURATED_WHITELIST_CHANNELS.filter(
+    (ch) =>
+      enabledSet.has(ch.rubric) &&
+      !blockedLower.has((ch.handle || '').toLowerCase()) &&
+      !blockedLower.has((ch.name || '').toLowerCase()) &&
+      !blockedLower.has((ch.channelId || '').toLowerCase())
+  );
+
+  if (activeWhitelist.length === 0) {
+    state.whitelistVideos = [];
+    return 0;
+  }
+
+  const rawItems = [];
+  const batchSize = 5;
+  for (let i = 0; i < activeWhitelist.length; i += batchSize) {
+    const slice = activeWhitelist.slice(i, i + batchSize);
+    await Promise.all(
+      slice.map(async (ch) => {
+        const chId = await resolveChannelIdForHandle(ch);
+        if (!chId) return;
+        const fetchPlaylist = async (idToUse) => {
+          const uuId = `UU${idToUse.slice(2)}`;
+          return ytApiFetch(
+            `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(
+              uuId
+            )}&maxResults=4`
+          );
+        };
+        try {
+          let data;
+          try {
+            data = await fetchPlaylist(chId);
+          } catch {
+            // Selbstheilung falls vorbelegte UC-ID veraltet wäre: live über Handle auflösen
+            const freshId = ch.handle?.startsWith('@')
+              ? await (async () => {
+                  const res = await ytApiFetch(
+                    `https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=${encodeURIComponent(ch.handle)}`
+                  );
+                  return res.items?.[0]?.id || null;
+                })()
+              : null;
+            if (!freshId || freshId === chId) throw new Error('Skip');
+            state.resolvedChannelIds = { ...(state.resolvedChannelIds || {}), [ch.handle]: freshId };
+            data = await fetchPlaylist(freshId);
+          }
+          (data.items || []).forEach((it) => {
+            const vidId = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId;
+            if (!vidId) return;
+            rawItems.push({
+              id: vidId,
+              channel: ch,
+              publishedAt: it.snippet?.publishedAt || ''
+            });
+          });
+        } catch {
+          // Einzelne Kanäle sauber überspringen
+        }
+      })
+    );
+  }
+
+  if (rawItems.length === 0) return 0;
+
+  const detailMap = {};
+  for (let i = 0; i < rawItems.length; i += 50) {
+    const idsChunk = rawItems
+      .slice(i, i + 50)
+      .map((v) => v.id)
+      .join(',');
+    const details = await ytApiFetch(
+      `https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id=${encodeURIComponent(idsChunk)}`
+    );
+    (details.items || []).forEach((d) => {
+      detailMap[d.id] = d;
+    });
+  }
+
+  const collected = [];
+  rawItems.forEach((base) => {
+    const d = detailMap[base.id];
+    if (!d) return;
+    const durationSec = parseIsoDuration(d.contentDetails?.duration || '');
+    const rawTitle = d.snippet?.title || '';
+    if (!matchesWhitelistChannelRules(base.channel, rawTitle, durationSec)) return;
+
+    const publishedAt = base.publishedAt || d.snippet?.publishedAt || '';
+    const chapters = extractChaptersFromDescription(d.snippet?.description || '');
+    collected.push({
+      id: base.id,
+      originalTitle: rawTitle,
+      calmTitle: calmTitleTransform(rawTitle),
+      channelHandle: base.channel.handle,
+      channelName: base.channel.name,
+      rubric: base.channel.rubric,
+      category: base.channel.category,
+      topic: base.channel.topic,
+      durationSec,
+      durationText: formatMMSS(durationSec),
+      publishedAt,
+      publishedText: publishedAt ? new Date(publishedAt).toLocaleDateString('de-DE') : 'Aktuell',
+      whyRecommended: base.channel.description,
+      chapters,
+      isWhitelist: true
+    });
+  });
+
+  // Nach Aktualität sortieren & deduplizieren
+  const seen = new Set();
+  state.whitelistVideos = collected
+    .sort((a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0))
+    .filter((v) => {
+      if (seen.has(v.id)) return false;
+      seen.add(v.id);
+      return true;
+    })
+    .slice(0, 60);
+
+  return state.whitelistVideos.length;
+}
+
 async function fetchLiveUploadsViaUuTrick({ silent = false } = {}) {
   if (isFeedRefreshing) return;
 
@@ -2110,17 +2424,11 @@ async function fetchLiveUploadsViaUuTrick({ silent = false } = {}) {
   }
 
   const channelsWithId = state.channels.filter((c) => c.channelId && c.channelId.startsWith('UC') && c.category !== 'muted');
-  if (channelsWithId.length === 0) {
-    const msg = 'Keine synchronisierten Kanäle mit UC-Channel-ID gefunden. Bitte einmal „Live-Abos abgleichen“ ausführen.';
-    if (els.syncStatusText) els.syncStatusText.textContent = msg;
-    if (els.feedSyncMeta) els.feedSyncMeta.textContent = 'Erst Abos abgleichen';
-    return;
-  }
 
   isFeedRefreshing = true;
   setFeedRefreshButtonsLoading(true);
   if (els.syncStatusText) {
-    els.syncStatusText.textContent = `Lade neueste Uploads von ${channelsWithId.length} Kanälen…`;
+    els.syncStatusText.textContent = `Lade aktuelle Uploads (${channelsWithId.length} Abos + Trend-/News-Whitelist)…`;
   }
   if (els.feedSyncMeta) {
     els.feedSyncMeta.textContent = 'Aktualisiere…';
@@ -2159,13 +2467,6 @@ async function fetchLiveUploadsViaUuTrick({ silent = false } = {}) {
       );
     }
 
-    if (rawItems.length === 0) {
-      if (els.syncStatusText) els.syncStatusText.textContent = 'Keine neuen Uploads gefunden.';
-      updateFeedSyncMetaUi();
-      return;
-    }
-
-    // Video-Details (Länge & Beschreibung für Kapitel) in 50er-Batches abfragen
     const detailMap = {};
     for (let i = 0; i < rawItems.length; i += 50) {
       const idsChunk = rawItems
@@ -2228,12 +2529,14 @@ async function fetchLiveUploadsViaUuTrick({ silent = false } = {}) {
       }
     });
 
+    const whitelistCount = await fetchCuratedWhitelistVideos();
+
     state.lastFeedSyncAt = Date.now();
     saveState();
     renderVideoViews();
     updateFeedSyncMetaUi();
     if (els.syncStatusText) {
-      els.syncStatusText.textContent = `Fertig! ${importedCount} neue Live-Videos ohne Shorts importiert (${channelsWithId.length} Kanäle geprüft).`;
+      els.syncStatusText.textContent = `Fertig! ${importedCount} neue Abo-Videos & ${whitelistCount} kuratierte Trend-/Sport-Videos geladen.`;
     }
   } catch (err) {
     if (els.syncStatusText) els.syncStatusText.textContent = err.message;
@@ -3690,6 +3993,7 @@ function renderAllViews() {
   renderLearningGoals();
   renderDiscoverGoalPills();
   renderGoalTopicsDatalist();
+  renderWhitelistRubricToggles();
   renderDiscoveryResults();
   renderFeedChannelFilter();
   renderVideoViews();
@@ -3708,11 +4012,11 @@ async function init() {
   renderAllViews();
   loadYouTubeIframeApi();
 
-  // Automatische Feed-Aktualisierung beim Start (wenn API-Key vorhanden & letzter Abruf > 30 Min.)
+  // Automatische Aktualisierung beim Start (Abos + kuratierte Trend-/News-/Sport-Whitelist)
   const hasApiKey = Boolean((state.apiConfig.apiKey || '').trim());
-  const hasSyncChannels = state.channels.some((c) => c.channelId && c.channelId.startsWith('UC') && c.category !== 'muted');
   const stale = Date.now() - (state.lastFeedSyncAt || 0) > 30 * 60 * 1000;
-  if (hasApiKey && hasSyncChannels && stale) {
+  const needsWhitelist = (state.whitelistVideos || []).length === 0;
+  if (hasApiKey && (stale || needsWhitelist)) {
     fetchLiveUploadsViaUuTrick({ silent: true });
   }
 }

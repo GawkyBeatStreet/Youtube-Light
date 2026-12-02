@@ -1122,3 +1122,222 @@ export function calmTitleTransform(rawTitle = '') {
 
   return cleaned.replace(/^[-–|:\s]+|[-–|:\s]+$/g, '').trim() || rawTitle;
 }
+
+export const TREND_RUBRICS = [
+  { id: 'news', label: '🌍 Welt-News & Tiefe', category: 'learning' },
+  { id: 'knowledge', label: '🎬 Dokus & Analyse', category: 'learning' },
+  { id: 'f1', label: '🏎️ Formel 1 (Sky)', category: 'entertainment' },
+  { id: 'nfl', label: '🏈 NFL (~10m)', category: 'entertainment' },
+  { id: 'darts', label: '🎯 Darts', category: 'entertainment' }
+];
+
+export const CURATED_WHITELIST_CHANNELS = [
+  // --- WELT-NEWS & HINTERGRÜNDE ---
+  {
+    handle: '@ARTEde',
+    channelId: 'UC-smeLB9AnOTeypr1YyjJ3A',
+    name: 'ARTEde',
+    rubric: 'news',
+    category: 'learning',
+    topic: 'Welt-News & Dokus',
+    minDurationSec: 240,
+    maxDurationSec: 3600,
+    description: 'Europäische Hintergrund-Dokus zu Weltpolitik, Wirtschaft & Gesellschaft'
+  },
+  {
+    handle: '@DWDeutsch',
+    channelId: 'UCMIgOXM2JEQ2Pv2d0_PVfcg',
+    name: 'DW Deutsch',
+    rubric: 'news',
+    category: 'learning',
+    topic: 'Welt-News & Hintergründe',
+    minDurationSec: 240,
+    maxDurationSec: 2700,
+    description: 'Aktuelle Weltpolitik, internationale Reportagen & Hintergrundanalysen'
+  },
+  {
+    handle: '@TLDRNewsGlobal',
+    channelId: 'UC-uhvujip5deVcEtLxnW8qg',
+    name: 'TLDR News Global',
+    rubric: 'news',
+    category: 'learning',
+    topic: 'Welt-News kompakt',
+    minDurationSec: 240,
+    maxDurationSec: 1500,
+    description: 'Tagesaktuelle Weltpolitik ruhig, nüchtern und kompakt erklärt'
+  },
+  {
+    handle: '@FinancialTimes',
+    channelId: 'UCoUxsWakJucWg46KW5RsvPw',
+    name: 'Financial Times',
+    rubric: 'news',
+    category: 'learning',
+    topic: 'Finanzen & Weltlage',
+    minDurationSec: 240,
+    maxDurationSec: 2400,
+    description: 'Journalistische Tiefenberichte zu Weltwirtschaft, Märkten und Geopolitik'
+  },
+  {
+    handle: '@TheEconomist',
+    channelId: 'UC0p5jTq6Xx_DosDFxVXnWaQ',
+    name: 'The Economist',
+    rubric: 'news',
+    category: 'learning',
+    topic: 'Weltgeschehen & Ökonomie',
+    minDurationSec: 240,
+    maxDurationSec: 2400,
+    description: 'Fundierte globale Analysen zu Politik, Energie, KI und Gesellschaft'
+  },
+  {
+    handle: '@CaspianReport',
+    channelId: 'UC2C_jShtL725hvbm1arSV9w',
+    name: 'CaspianReport',
+    rubric: 'news',
+    category: 'learning',
+    topic: 'Geopolitik & Strategie',
+    minDurationSec: 360,
+    maxDurationSec: 2700,
+    description: 'Sachliche geopolitische Analysen und Machtverschiebungen weltweit'
+  },
+
+  // --- STORYTELLING, WIRTSCHAFT & WISSEN (PASSEND ZU DEINEN ABOS) ---
+  {
+    handle: '@Simplicissimus',
+    channelId: 'UCKGMHVipEvuZudhHD05FOYA',
+    name: 'Simplicissimus',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Recherche & Wirtschaft',
+    minDurationSec: 360,
+    maxDurationSec: 3000,
+    description: 'Stark erzählte deutschsprachige Recherchen zu Wirtschaft, Macht & Gesellschaft'
+  },
+  {
+    handle: '@business',
+    channelId: 'UCUMZ7gohGI9HcU9VNsr2FJQ',
+    name: 'Bloomberg Originals',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Wirtschaft & Konzerne',
+    minDurationSec: 300,
+    maxDurationSec: 2700,
+    description: 'Mini-Dokus über Industrien, Kapitalmärkte, Tech-Strategien und Krisen'
+  },
+  {
+    handle: '@ThePlainBagel',
+    channelId: 'UCF_c1UT0rR7NTv-0eR6uZIA',
+    name: 'The Plain Bagel',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Finanzen & Analyse',
+    minDurationSec: 360,
+    maxDurationSec: 2400,
+    description: 'Nüchterne, unterhaltsame Finanzanalysen ohne Hype oder Verkaufsshow'
+  },
+  {
+    handle: '@Wendoverproductions',
+    channelId: 'UC9RM-iSvTu1uPJb8X5yp3EQ',
+    name: 'Wendover Productions',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Logistik & Systeme',
+    minDurationSec: 420,
+    maxDurationSec: 2400,
+    description: 'Warum moderne Infrastruktur, Luftfahrt, Energie und Lieferketten so funktionieren'
+  },
+  {
+    handle: '@PolyMatter',
+    channelId: 'UCgNg3vwj3xt7QOrcIDaHdFg',
+    name: 'PolyMatter',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Wirtschaft & Geopolitik',
+    minDurationSec: 420,
+    maxDurationSec: 2700,
+    description: 'Tiefgehende Doku-Essays zu Wirtschaftsentwicklung und globalem Wettbewerb'
+  },
+  {
+    handle: '@ColdFusion',
+    channelId: 'UCfIMV8lWhm_ACbZ55X8P8kw',
+    name: 'ColdFusion',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Tech- & Wirtschaftsgeschichte',
+    minDurationSec: 420,
+    maxDurationSec: 2700,
+    description: 'Spannende Geschichten hinter großen Tech-Konzernen, Durchbrüchen und Abstürzen'
+  },
+  {
+    handle: '@Veritasium',
+    channelId: 'UCHnyfMqiRRG1u-2MsSQLbXA',
+    name: 'Veritasium',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Wissenschaft & Mechanik',
+    minDurationSec: 420,
+    maxDurationSec: 3000,
+    description: 'Packende Experimente und Aha-Effekte aus Physik, Technik und Naturwissenschaft'
+  },
+  {
+    handle: '@BreakingLab',
+    channelId: 'UCE2hJ9CYR57BYhk3TjGVG6w',
+    name: 'Breaking Lab',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Wissenschaft & Zukunft',
+    minDurationSec: 300,
+    maxDurationSec: 2100,
+    description: 'Fundierte deutsche Wissenschafts- und Tech-Erklärungen'
+  },
+  {
+    handle: '@kurzgesagt',
+    channelId: 'UCsXVk37bltHxD1rDPwtNM8Q',
+    name: 'Kurzgesagt – In a Nutshell',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Wissenschaft & Biologie',
+    minDurationSec: 360,
+    maxDurationSec: 1800,
+    description: 'Visuell stark erzählte Wissenschaft und komplexe Systeme kompakt erklärt'
+  },
+
+  // --- SPORT & UNTERHALTUNG (GEZIELT GEFILTERT) ---
+  {
+    handle: '@SkySportFormel1',
+    name: 'Sky Sport Formel 1',
+    rubric: 'f1',
+    category: 'entertainment',
+    topic: 'Formel 1 (Quali & Rennen)',
+    titleInclude: '(?:qualifying|quali|sprint[- ]?quali|rennen|race\\b|highlights.*(?:gp|grand prix)|(?:gp|grand prix).*highlights)',
+    titleExclude: '(?:training|fp1|fp2|fp3|pressekonferenz|interview|vorbericht|warm[- ]?up|analyse nach)',
+    minDurationSec: 180,
+    maxDurationSec: 1800,
+    description: 'Nur Qualifying- & Renn-Highlights von Sky Sport Formel 1'
+  },
+  {
+    handle: '@NFL',
+    channelId: 'UCDVYQ4Zhbm3S2dlz7P1GBDg',
+    name: 'NFL',
+    rubric: 'nfl',
+    category: 'entertainment',
+    topic: 'NFL (~10m Highlights)',
+    titleInclude: 'highlights',
+    titleExclude: "(?:mic'?d up|top \\d+|sounds of|press conference|postgame|live|full game)",
+    minDurationSec: 420,
+    maxDurationSec: 960,
+    description: 'Kompakte ~10-Minuten-Spielzusammenfassungen der NFL'
+  },
+  {
+    handle: '@OfficialPDC',
+    channelId: 'UCRvCwDp_1DwOlOpnlJf9iYw',
+    name: 'PDC (Darts)',
+    rubric: 'darts',
+    category: 'entertainment',
+    topic: 'Darts Highlights',
+    titleInclude: '(?:highlights|final|semi|quarter|best of|9[- ]?dart|day \\d+)',
+    titleExclude: '(?:live stream|full match|weigh[- ]?in|press conference)',
+    minDurationSec: 180,
+    maxDurationSec: 1200,
+    description: 'Ausgewählte Match- & Turnier-Highlights der Professional Darts Corporation'
+  }
+];

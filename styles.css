@@ -1972,6 +1972,19 @@ body.calm-thumbnails .video-card:hover .video-thumb img {
   color: var(--text-primary);
 }
 
+.home-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.home-section-head .home-section-title {
+  margin-bottom: 0;
+}
+
 .video-channel-link {
   background: none;
   border: none;
