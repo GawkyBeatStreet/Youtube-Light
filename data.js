@@ -1213,6 +1213,16 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Stark erzählte deutschsprachige Recherchen zu Wirtschaft, Macht & Gesellschaft'
   },
   {
+    handle: '@mysteriosundkomplex',
+    name: 'Mysteriös & Komplex',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Wirtschaft & Technik',
+    minDurationSec: 300,
+    maxDurationSec: 3000,
+    description: 'Henning Laakmann: tiefgehende Erklärungen zu Wirtschaft, Technik, Infrastruktur & Alltag'
+  },
+  {
     handle: '@business',
     channelId: 'UCUMZ7gohGI9HcU9VNsr2FJQ',
     name: 'Bloomberg Originals',
