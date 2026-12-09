@@ -247,6 +247,8 @@ let lastProgressSavedAt = 0;
 let endScreenTriggered = false;
 let controlsHideTimer = null;
 let isControlsHovered = false;
+let qualityEnforceCount = 0;
+let lastQualityEnforceAt = 0;
 let oauthAccessToken = null;
 let tokenClient = null;
 let obsidianDirHandle = null;
@@ -944,8 +946,12 @@ function refreshAvailableQualityLevels(player) {
 function applyQualitySetting(player) {
   if (!player) return;
   const q = state.playerPrefs?.quality || 'default';
+  if (q === 'default') return;
   try {
-    if (q !== 'default' && typeof player.setPlaybackQuality === 'function') {
+    if (typeof player.setPlaybackQualityRange === 'function') {
+      player.setPlaybackQualityRange(q, q);
+    }
+    if (typeof player.setPlaybackQuality === 'function') {
       player.setPlaybackQuality(q);
     }
   } catch {
@@ -1007,6 +1013,17 @@ function initOrLoadYtPlayer(videoId, startSec = 0) {
         refreshAvailableQualityLevels(e.target);
         applyQualitySetting(e.target);
       },
+      onPlaybackQualityChange: (e) => {
+        const wanted = state.playerPrefs?.quality || 'default';
+        if (wanted !== 'default' && e.data !== wanted) {
+          const now = Date.now();
+          if (qualityEnforceCount < 3 && now - lastQualityEnforceAt > 4000) {
+            qualityEnforceCount += 1;
+            lastQualityEnforceAt = now;
+            applyQualitySetting(e.target);
+          }
+        }
+      },
       onStateChange: handlePlayerStateChange,
       onError: () => {
         showFocusOverlay('ended', 'Einbetten vom Kanal deaktiviert', 'Dieses Video erlaubt kein externes Einbetten. Du kannst es direkt über deinen YouTube-Tab ansehen und Notizen trotzdem hier festhalten.');
@@ -1048,6 +1065,11 @@ function showPlayerControlsTemporarily() {
 function handlePlayerStateChange(event) {
   const YTState = window.YT?.PlayerState;
   if (!YTState) return;
+
+  if (event.data === YTState.BUFFERING) {
+    applyQualitySetting(event.target);
+    return;
+  }
 
   if (event.data === YTState.PLAYING) {
     isVideoPlaying = true;
@@ -1225,6 +1247,8 @@ function openVideoInWorkspace(videoId) {
   activeVideoId = video.id;
   lastVideoDuration = video.durationSec || 0;
   endScreenTriggered = false;
+  qualityEnforceCount = 0;
+  lastQualityEnforceAt = 0;
 
   els.playerWorkspace.classList.remove('hidden');
   els.playerCategoryBadge.className = `category-badge ${effectiveCat}`;
@@ -3749,6 +3773,8 @@ function bindEvents() {
     els.ctrlQuality.value = state.playerPrefs?.quality || 'default';
     els.ctrlQuality.addEventListener('change', () => {
       state.playerPrefs.quality = els.ctrlQuality.value || 'default';
+      qualityEnforceCount = 0;
+      lastQualityEnforceAt = 0;
       saveState();
       applyQualitySetting(ytPlayer);
     });
