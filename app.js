@@ -249,6 +249,8 @@ let controlsHideTimer = null;
 let isControlsHovered = false;
 let qualityEnforceCount = 0;
 let lastQualityEnforceAt = 0;
+let playerHostRetried = false;
+let useNoCookieHost = false;
 let oauthAccessToken = null;
 let tokenClient = null;
 let obsidianDirHandle = null;
@@ -321,6 +323,7 @@ const els = {
   overlayQuickNote: document.getElementById('overlay-quick-note'),
   btnOverlaySaveNote: document.getElementById('btn-overlay-save-note'),
   btnOverlayResume: document.getElementById('btn-overlay-resume'),
+  btnOverlayOpenYt: document.getElementById('btn-overlay-open-yt'),
   btnOverlayBack: document.getElementById('btn-overlay-back'),
   playerCategoryBadge: document.getElementById('player-category-badge'),
   playerVideoTitle: document.getElementById('player-video-title'),
@@ -959,6 +962,77 @@ function applyQualitySetting(player) {
   }
 }
 
+function applyIframeReferrerPolicy() {
+  try {
+    const frame =
+      ytPlayer && typeof ytPlayer.getIframe === 'function'
+        ? ytPlayer.getIframe()
+        : document.getElementById('yt-player-container');
+    if (frame && frame.tagName === 'IFRAME' && typeof frame.setAttribute === 'function') {
+      frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    }
+  } catch {
+    // Ignorieren
+  }
+}
+
+function resetYtPlayerMount() {
+  if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+    try {
+      ytPlayer.destroy();
+    } catch {
+      // Ignorieren
+    }
+  }
+  ytPlayer = null;
+  if (!document.getElementById('yt-player-container') && els.playerStage) {
+    const box = els.playerStage.querySelector('.video-aspect-box');
+    if (box) {
+      const div = document.createElement('div');
+      div.id = 'yt-player-container';
+      box.insertBefore(div, box.firstChild || null);
+    }
+  }
+}
+
+function handleYtPlayerError(event, fallbackStartSec = 0) {
+  const errCode = event?.data;
+  const targetVideoId = activeVideoId;
+
+  if (!playerHostRetried && targetVideoId && (errCode === 153 || errCode === 5)) {
+    playerHostRetried = true;
+    useNoCookieHost = !useNoCookieHost;
+    resetYtPlayerMount();
+    initOrLoadYtPlayer(targetVideoId, fallbackStartSec);
+    return;
+  }
+
+  isVideoPlaying = false;
+  stopScrubberPoll();
+  clearControlsHideTimer();
+  updateTimerUI();
+
+  if (errCode === 153) {
+    showFocusOverlay(
+      'error',
+      'Player-Konfigurationsfehler (Code 153)',
+      'YouTube verlangt beim Einbetten einen Referer-Header (Browser-Trackingschutz oder Adblocker hat ihn blockiert). Du kannst das Video direkt auf YouTube öffnen und Notizen hier festhalten.'
+    );
+  } else if (errCode === 101 || errCode === 150) {
+    showFocusOverlay(
+      'error',
+      `Einbetten deaktiviert (Code ${errCode})`,
+      'Dieses Video erlaubt kein externes Einbetten (oder wird durch Netzwerk-/VPN-Filter blockiert). Du kannst es direkt über den Button öffnen.'
+    );
+  } else {
+    showFocusOverlay(
+      'error',
+      `Wiedergabe nicht möglich${errCode ? ` (Code ${errCode})` : ''}`,
+      'YouTube konnte diesen Stream im Embed nicht starten. Öffne das Video bei Bedarf direkt auf YouTube.'
+    );
+  }
+}
+
 function initOrLoadYtPlayer(videoId, startSec = 0) {
   const cleanStart = Math.max(0, Math.floor(startSec || 0));
   if (!ytApiReady || !window.YT || !window.YT.Player) {
@@ -971,6 +1045,7 @@ function initOrLoadYtPlayer(videoId, startSec = 0) {
   const preferredQuality = state.playerPrefs?.quality || 'default';
 
   if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+    applyIframeReferrerPolicy();
     const loadOpts = { videoId };
     if (cleanStart > 0) loadOpts.startSeconds = cleanStart;
     if (preferredQuality !== 'default') loadOpts.suggestedQuality = preferredQuality;
@@ -982,6 +1057,7 @@ function initOrLoadYtPlayer(videoId, startSec = 0) {
   }
 
   const playerVars = {
+    enablejsapi: 1,
     controls: 0,
     rel: 0,
     modestbranding: 1,
@@ -1000,9 +1076,11 @@ function initOrLoadYtPlayer(videoId, startSec = 0) {
 
   ytPlayer = new window.YT.Player('yt-player-container', {
     videoId,
+    host: useNoCookieHost ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com',
     playerVars,
     events: {
       onReady: (e) => {
+        applyIframeReferrerPolicy();
         e.target.setPlaybackRate(playbackRate);
         applyCaptionsSetting(e.target);
         applyQualitySetting(e.target);
@@ -1025,11 +1103,10 @@ function initOrLoadYtPlayer(videoId, startSec = 0) {
         }
       },
       onStateChange: handlePlayerStateChange,
-      onError: () => {
-        showFocusOverlay('ended', 'Einbetten vom Kanal deaktiviert', 'Dieses Video erlaubt kein externes Einbetten. Du kannst es direkt über deinen YouTube-Tab ansehen und Notizen trotzdem hier festhalten.');
-      }
+      onError: (e) => handleYtPlayerError(e, cleanStart)
     }
   });
+  applyIframeReferrerPolicy();
 }
 
 function clearControlsHideTimer() {
@@ -1118,13 +1195,23 @@ function handlePlayerStateChange(event) {
 
 function showFocusOverlay(mode, heading, subtext) {
   const isPause = mode === 'pause';
+  const isError = mode === 'error';
   els.focusOverlay.classList.toggle('pause-minimal', isPause);
   if (els.overlayBadge) {
     els.overlayBadge.classList.toggle('hidden', isPause);
-    els.overlayBadge.textContent = '✓ Video beendet';
+    els.overlayBadge.textContent = isError ? '⚠️ Embed-Wiedergabe blockiert' : '✓ Video beendet';
   }
   if (els.overlayNoteBox) {
     els.overlayNoteBox.classList.toggle('hidden', isPause);
+  }
+  if (els.btnOverlayResume) {
+    els.btnOverlayResume.classList.toggle('hidden', isError);
+  }
+  if (els.btnOverlayOpenYt) {
+    els.btnOverlayOpenYt.classList.toggle('hidden', !isError || !activeVideoId);
+    if (isError && activeVideoId) {
+      els.btnOverlayOpenYt.href = `https://www.youtube.com/watch?v=${encodeURIComponent(activeVideoId)}`;
+    }
   }
   els.overlayHeading.textContent = heading;
   els.overlaySubtext.textContent = subtext || '';
@@ -1249,6 +1336,7 @@ function openVideoInWorkspace(videoId) {
   endScreenTriggered = false;
   qualityEnforceCount = 0;
   lastQualityEnforceAt = 0;
+  playerHostRetried = false;
 
   els.playerWorkspace.classList.remove('hidden');
   els.playerCategoryBadge.className = `category-badge ${effectiveCat}`;
