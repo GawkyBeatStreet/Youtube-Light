@@ -636,6 +636,16 @@ textarea:focus {
   cursor: pointer;
 }
 
+.player-stage.shield-unlocked .player-shield {
+  pointer-events: none;
+}
+
+.btn-ghost.shield-active {
+  background: rgba(10, 132, 255, 0.16);
+  color: var(--accent);
+  border-color: rgba(10, 132, 255, 0.35);
+}
+
 /* FocusTube eigenes Pause- & Ende-Overlay (verdeckt 100 % des YouTube-Frames) */
 .focus-overlay {
   position: absolute;

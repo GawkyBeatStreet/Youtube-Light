@@ -251,6 +251,9 @@ let qualityEnforceCount = 0;
 let lastQualityEnforceAt = 0;
 let playerHostRetried = false;
 let useNoCookieHost = false;
+let ytPlayerReady = false;
+let playerInitWatchdog = null;
+let shieldBypassed = false;
 let oauthAccessToken = null;
 let tokenClient = null;
 let obsidianDirHandle = null;
@@ -323,6 +326,8 @@ const els = {
   overlayQuickNote: document.getElementById('overlay-quick-note'),
   btnOverlaySaveNote: document.getElementById('btn-overlay-save-note'),
   btnOverlayResume: document.getElementById('btn-overlay-resume'),
+  btnOverlayRetryNocookie: document.getElementById('btn-overlay-retry-nocookie'),
+  btnOverlayUnlockShield: document.getElementById('btn-overlay-unlock-shield'),
   btnOverlayOpenYt: document.getElementById('btn-overlay-open-yt'),
   btnOverlayBack: document.getElementById('btn-overlay-back'),
   playerCategoryBadge: document.getElementById('player-category-badge'),
@@ -330,6 +335,7 @@ const els = {
   playerChannelName: document.getElementById('player-channel-name'),
   playerTopic: document.getElementById('player-topic'),
   playerDurationLabel: document.getElementById('player-duration-label'),
+  btnToggleShield: document.getElementById('btn-toggle-shield'),
   btnToggleWatched: document.getElementById('btn-toggle-watched'),
   btnClosePlayer: document.getElementById('btn-close-player'),
   ctrlCurrentTime: document.getElementById('ctrl-current-time'),
@@ -962,6 +968,24 @@ function applyQualitySetting(player) {
   }
 }
 
+function clearPlayerInitWatchdog() {
+  if (playerInitWatchdog) {
+    clearTimeout(playerInitWatchdog);
+    playerInitWatchdog = null;
+  }
+}
+
+function setShieldBypassed(bypassed) {
+  shieldBypassed = Boolean(bypassed);
+  if (els.playerStage) {
+    els.playerStage.classList.toggle('shield-unlocked', shieldBypassed);
+  }
+  if (els.btnToggleShield) {
+    els.btnToggleShield.classList.toggle('shield-active', shieldBypassed);
+    els.btnToggleShield.textContent = shieldBypassed ? '🛡️ Schutzschild an' : '🛡️ Direkt klicken';
+  }
+}
+
 function applyIframeReferrerPolicy() {
   try {
     const frame =
@@ -976,7 +1000,64 @@ function applyIframeReferrerPolicy() {
   }
 }
 
+function getActiveEmbedHost() {
+  return useNoCookieHost ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+}
+
+function buildEmbedPlayerVars(startSec = 0) {
+  const cleanStart = Math.max(0, Math.floor(startSec || 0));
+  const vars = {
+    enablejsapi: 1,
+    controls: 0,
+    rel: 0,
+    iv_load_policy: 3,
+    cc_load_policy: 0,
+    disablekb: 1,
+    fs: 0,
+    playsinline: 1
+  };
+  if (cleanStart > 0) {
+    vars.start = cleanStart;
+  }
+  if (window.location.protocol.startsWith('http')) {
+    vars.origin = window.location.origin;
+  }
+  return vars;
+}
+
+function mountPreconfiguredEmbedIframe(videoId, startSec = 0) {
+  const box = els.playerStage?.querySelector?.('.video-aspect-box');
+  if (!box) return false;
+
+  const existing = document.getElementById('yt-player-container');
+  const iframe = document.createElement('iframe');
+  iframe.id = 'yt-player-container';
+  iframe.setAttribute('title', 'YouTube video player');
+  iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  iframe.setAttribute(
+    'allow',
+    'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+  );
+  iframe.setAttribute('allowfullscreen', '');
+
+  const vars = buildEmbedPlayerVars(startSec);
+  const query = Object.entries(vars)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+    .join('&');
+  // Wichtig: referrerpolicy wird gesetzt BEVOR src die erste Anfrage auslöst.
+  iframe.src = `${getActiveEmbedHost()}/embed/${encodeURIComponent(videoId)}?${query}`;
+
+  if (existing && existing.parentNode === box) {
+    box.replaceChild(iframe, existing);
+  } else {
+    box.insertBefore(iframe, box.firstChild || null);
+  }
+  return true;
+}
+
 function resetYtPlayerMount() {
+  clearPlayerInitWatchdog();
+  ytPlayerReady = false;
   if (ytPlayer && typeof ytPlayer.destroy === 'function') {
     try {
       ytPlayer.destroy();
@@ -995,7 +1076,33 @@ function resetYtPlayerMount() {
   }
 }
 
+function schedulePlayerInitWatchdog(videoId, fallbackStartSec = 0) {
+  clearPlayerInitWatchdog();
+  playerInitWatchdog = setTimeout(() => {
+    if (activeVideoId !== videoId || ytPlayerReady) return;
+
+    if (!playerHostRetried) {
+      playerHostRetried = true;
+      useNoCookieHost = !useNoCookieHost;
+      resetYtPlayerMount();
+      initOrLoadYtPlayer(videoId, fallbackStartSec);
+      return;
+    }
+
+    isVideoPlaying = false;
+    stopScrubberPoll();
+    clearControlsHideTimer();
+    updateTimerUI();
+    showFocusOverlay(
+      'error',
+      'YouTube-Embed antwortet nicht',
+      'YouTube hat die Einbettung im Hintergrund blockiert (oft durch Cookie-/Trackingschutz, Adblocker oder Bot-Prüfung, ohne Fehlercode). Du kannst direkt im Frame klicken, den Embed-Host wechseln oder auf YouTube öffnen.'
+    );
+  }, 4500);
+}
+
 function handleYtPlayerError(event, fallbackStartSec = 0) {
+  clearPlayerInitWatchdog();
   const errCode = event?.data;
   const targetVideoId = activeVideoId;
 
@@ -1044,7 +1151,7 @@ function initOrLoadYtPlayer(videoId, startSec = 0) {
 
   const preferredQuality = state.playerPrefs?.quality || 'default';
 
-  if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+  if (ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
     applyIframeReferrerPolicy();
     const loadOpts = { videoId };
     if (cleanStart > 0) loadOpts.startSeconds = cleanStart;
@@ -1056,57 +1163,51 @@ function initOrLoadYtPlayer(videoId, startSec = 0) {
     return;
   }
 
-  const playerVars = {
-    enablejsapi: 1,
-    controls: 0,
-    rel: 0,
-    modestbranding: 1,
-    iv_load_policy: 3,
-    cc_load_policy: 0,
-    disablekb: 1,
-    fs: 0,
-    playsinline: 1
-  };
-  if (cleanStart > 0) {
-    playerVars.start = cleanStart;
-  }
-  if (window.location.protocol.startsWith('http')) {
-    playerVars.origin = window.location.origin;
-  }
-
-  ytPlayer = new window.YT.Player('yt-player-container', {
-    videoId,
-    host: useNoCookieHost ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com',
-    playerVars,
-    events: {
-      onReady: (e) => {
-        applyIframeReferrerPolicy();
-        e.target.setPlaybackRate(playbackRate);
-        applyCaptionsSetting(e.target);
-        applyQualitySetting(e.target);
-        e.target.playVideo();
-      },
-      onApiChange: (e) => {
-        applyCaptionsSetting(e.target);
-        refreshAvailableQualityLevels(e.target);
-        applyQualitySetting(e.target);
-      },
-      onPlaybackQualityChange: (e) => {
-        const wanted = state.playerPrefs?.quality || 'default';
-        if (wanted !== 'default' && e.data !== wanted) {
-          const now = Date.now();
-          if (qualityEnforceCount < 3 && now - lastQualityEnforceAt > 4000) {
-            qualityEnforceCount += 1;
-            lastQualityEnforceAt = now;
-            applyQualitySetting(e.target);
-          }
+  resetYtPlayerMount();
+  const playerVars = buildEmbedPlayerVars(cleanStart);
+  const events = {
+    onReady: (e) => {
+      ytPlayerReady = true;
+      clearPlayerInitWatchdog();
+      applyIframeReferrerPolicy();
+      e.target.setPlaybackRate(playbackRate);
+      applyCaptionsSetting(e.target);
+      applyQualitySetting(e.target);
+      e.target.playVideo();
+    },
+    onApiChange: (e) => {
+      applyCaptionsSetting(e.target);
+      refreshAvailableQualityLevels(e.target);
+      applyQualitySetting(e.target);
+    },
+    onPlaybackQualityChange: (e) => {
+      const wanted = state.playerPrefs?.quality || 'default';
+      if (wanted !== 'default' && e.data !== wanted) {
+        const now = Date.now();
+        if (qualityEnforceCount < 3 && now - lastQualityEnforceAt > 4000) {
+          qualityEnforceCount += 1;
+          lastQualityEnforceAt = now;
+          applyQualitySetting(e.target);
         }
-      },
-      onStateChange: handlePlayerStateChange,
-      onError: (e) => handleYtPlayerError(e, cleanStart)
-    }
-  });
-  applyIframeReferrerPolicy();
+      }
+    },
+    onStateChange: handlePlayerStateChange,
+    onError: (e) => handleYtPlayerError(e, cleanStart)
+  };
+
+  const mountedPreconfigured = mountPreconfiguredEmbedIframe(videoId, cleanStart);
+  if (mountedPreconfigured) {
+    ytPlayer = new window.YT.Player('yt-player-container', { events });
+  } else {
+    ytPlayer = new window.YT.Player('yt-player-container', {
+      videoId,
+      host: getActiveEmbedHost(),
+      playerVars,
+      events
+    });
+    applyIframeReferrerPolicy();
+  }
+  schedulePlayerInitWatchdog(videoId, cleanStart);
 }
 
 function clearControlsHideTimer() {
@@ -1142,6 +1243,8 @@ function showPlayerControlsTemporarily() {
 function handlePlayerStateChange(event) {
   const YTState = window.YT?.PlayerState;
   if (!YTState) return;
+  ytPlayerReady = true;
+  clearPlayerInitWatchdog();
 
   if (event.data === YTState.BUFFERING) {
     applyQualitySetting(event.target);
@@ -1206,6 +1309,15 @@ function showFocusOverlay(mode, heading, subtext) {
   }
   if (els.btnOverlayResume) {
     els.btnOverlayResume.classList.toggle('hidden', isError);
+  }
+  if (els.btnOverlayRetryNocookie) {
+    els.btnOverlayRetryNocookie.classList.toggle('hidden', !isError || !activeVideoId);
+    els.btnOverlayRetryNocookie.textContent = useNoCookieHost
+      ? '↻ Mit youtube.com laden'
+      : '↻ Mit No-Cookie laden';
+  }
+  if (els.btnOverlayUnlockShield) {
+    els.btnOverlayUnlockShield.classList.toggle('hidden', !isError || !activeVideoId);
   }
   if (els.btnOverlayOpenYt) {
     els.btnOverlayOpenYt.classList.toggle('hidden', !isError || !activeVideoId);
@@ -1337,6 +1449,10 @@ function openVideoInWorkspace(videoId) {
   qualityEnforceCount = 0;
   lastQualityEnforceAt = 0;
   playerHostRetried = false;
+  useNoCookieHost = false;
+  ytPlayerReady = false;
+  clearPlayerInitWatchdog();
+  setShieldBypassed(false);
 
   els.playerWorkspace.classList.remove('hidden');
   els.playerCategoryBadge.className = `category-badge ${effectiveCat}`;
@@ -1366,6 +1482,9 @@ function openVideoInWorkspace(videoId) {
 
 function closePlayerWorkspace() {
   saveActiveVideoProgress(true);
+  clearPlayerInitWatchdog();
+  ytPlayerReady = false;
+  setShieldBypassed(false);
   if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
     try {
       ytPlayer.pauseVideo();
@@ -3888,9 +4007,30 @@ function bindEvents() {
 
   els.btnClosePlayer.addEventListener('click', closePlayerWorkspace);
   els.btnToggleWatched.addEventListener('click', () => markVideoWatched(activeVideoId));
+  if (els.btnToggleShield) {
+    els.btnToggleShield.addEventListener('click', () => setShieldBypassed(!shieldBypassed));
+  }
 
   // Overlay Buttons
   els.btnOverlayResume.addEventListener('click', togglePlayPause);
+  if (els.btnOverlayRetryNocookie) {
+    els.btnOverlayRetryNocookie.addEventListener('click', () => {
+      if (!activeVideoId) return;
+      const vid = findVideoById(activeVideoId);
+      const resumeSec = getResumeSeconds(activeVideoId, vid?.durationSec || 0);
+      useNoCookieHost = !useNoCookieHost;
+      playerHostRetried = true;
+      hideFocusOverlay();
+      resetYtPlayerMount();
+      initOrLoadYtPlayer(activeVideoId, resumeSec);
+    });
+  }
+  if (els.btnOverlayUnlockShield) {
+    els.btnOverlayUnlockShield.addEventListener('click', () => {
+      setShieldBypassed(true);
+      hideFocusOverlay();
+    });
+  }
   els.btnOverlayBack.addEventListener('click', closePlayerWorkspace);
   els.btnOverlaySaveNote.addEventListener('click', () => {
     addNoteForActiveVideo(els.overlayQuickNote.value);
