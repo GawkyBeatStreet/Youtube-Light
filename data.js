@@ -1124,14 +1124,420 @@ export function calmTitleTransform(rawTitle = '') {
 }
 
 export const TREND_RUBRICS = [
-  { id: 'news', label: '🌍 Welt-News & Tiefe', category: 'learning' },
+  { id: 'adventure', label: '🏔️ Natur & Expedition', category: 'learning' },
+  { id: 'reportage', label: '🧪 Reportage & Selbsttest', category: 'learning' },
   { id: 'knowledge', label: '🎬 Dokus & Analyse', category: 'learning' },
+  { id: 'news', label: '🌍 Welt-News & Tiefe', category: 'learning' },
   { id: 'f1', label: '🏎️ Formel 1 (Sky)', category: 'entertainment' },
   { id: 'nfl', label: '🏈 NFL (~10m)', category: 'entertainment' },
   { id: 'darts', label: '🎯 Darts', category: 'entertainment' }
 ];
 
 export const CURATED_WHITELIST_CHANNELS = [
+  // --- NATUR, EXPEDITION & OUTDOOR-ABENTEUER (WIE MAXIM & XANDER BUDNICK) ---
+  {
+    handle: '@maximbudnick',
+    name: 'Maxim Budnick',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Expedition & Natur',
+    minDurationSec: 480,
+    maxDurationSec: 7200,
+    description: 'Langformat-Naturabenteuer in Arktis, Gebirge und entlegener Wildnis'
+  },
+  {
+    handle: '@XanderBudnick',
+    name: 'Xander Budnick',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Expedition & Wildnis',
+    minDurationSec: 480,
+    maxDurationSec: 7200,
+    description: 'Extreme Wildnis-Expeditionen, Solo-Trips und Bergabenteuer'
+  },
+  {
+    handle: '@BeauMiles',
+    name: 'Beau Miles',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Natur & Ausdauer',
+    minDurationSec: 420,
+    maxDurationSec: 5400,
+    description: 'Ruhige, nachdenkliche Ausdauer- und Naturabenteuer mit Charakter'
+  },
+  {
+    handle: '@OutdoorBoys',
+    name: 'Outdoor Boys',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Bushcraft & Winter',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Wintercamping in Alaska, Shelter-Bau und echte Outdoor-Praxis'
+  },
+  {
+    handle: '@JimBairdAdventurer',
+    name: 'Jim Baird',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Kanu & Expedition',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Mehrwöchige Kanu- und Backcountry-Expeditionen im hohen Norden'
+  },
+  {
+    handle: '@LostLakes',
+    name: 'Lost Lakes',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Kanu & Wildnis',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Solo-Kanutouren, Winter-Expeditionen und authentisches Wildnisleben'
+  },
+  {
+    handle: '@HarmenHoek',
+    name: 'Harmen Hoek',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Silent Trekking',
+    minDurationSec: 420,
+    maxDurationSec: 5400,
+    description: 'Ruhige Solo-Trekkingtouren durch entlegene Bergwelten ohne Hype'
+  },
+  {
+    handle: '@kraigadams',
+    name: 'Kraig Adams',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Fernwandern',
+    minDurationSec: 420,
+    maxDurationSec: 4800,
+    description: 'Ruhige Fernwander-Dokus durch Alpen, Patagonien, Island und Japan'
+  },
+  {
+    handle: '@duzer',
+    name: 'Ryan Van Duzer',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Bikepacking & Trails',
+    minDurationSec: 420,
+    maxDurationSec: 4800,
+    description: 'Langstrecken-Bikepacking und ehrliche Outdoor-Begegnungen'
+  },
+  {
+    handle: '@evazubeck',
+    name: 'Eva zu Beck',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Expedition & Reise',
+    minDurationSec: 420,
+    maxDurationSec: 4200,
+    description: 'Solo-Overlanding und Entdeckungsreisen in entlegene Regionen'
+  },
+  {
+    handle: '@forestyforest',
+    name: 'Foresty Forest',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Rockies & Bergsteigen',
+    minDurationSec: 420,
+    maxDurationSec: 4200,
+    description: 'Bodenständiges Vanlife in den kanadischen Rockies & Gipfeltouren'
+  },
+  {
+    handle: '@MatthewPosa',
+    name: 'Matthew Posa',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Backcountry Camping',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Entschleunigte Kanu-, Wald- und Wintercamping-Touren'
+  },
+  {
+    handle: '@campingwithsteve',
+    name: 'Camping with Steve',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Camping & Outdoor',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Ruhiges, sympathisches Camping bei jedem Wetter'
+  },
+  {
+    handle: '@OutdoorChefLife',
+    name: 'Outdoor Chef Life',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Küste & Foraging',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Küstensammeln, Fischen und Kochen direkt in der Natur'
+  },
+  {
+    handle: '@shiey',
+    name: 'Shiey',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Erkundung & Reise',
+    minDurationSec: 480,
+    maxDurationSec: 7200,
+    description: 'Ungefilterte Reisen und Erkundungen abseits klassischer Pfade'
+  },
+  {
+    handle: '@mav',
+    name: 'Mav',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Overlanding & Natur',
+    minDurationSec: 480,
+    maxDurationSec: 4800,
+    description: 'Entspannte Truck-Camping-Trips, Angeln und abgelegene Landschaften'
+  },
+  {
+    handle: '@ItchyBoots',
+    name: 'Itchy Boots',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Moto-Expedition',
+    minDurationSec: 480,
+    maxDurationSec: 4200,
+    description: 'Solo-Motorradexpeditionen durch abgelegene Gegenden der Welt'
+  },
+  {
+    handle: '@c90adventures',
+    name: 'C90 Adventures',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Überland-Abenteuer',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Originelle Langstrecken-Expeditionen mit viel DIY-Einfallsreichtum'
+  },
+  {
+    handle: '@FritzMeinecke',
+    name: 'Fritz Meinecke',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Outdoor & Survival',
+    minDurationSec: 480,
+    maxDurationSec: 7200,
+    description: 'Große Outdoor-, Bikepacking- und Survival-Touren'
+  },
+  {
+    handle: '@OttoBulletproof',
+    name: 'OttoBulletproof',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Ausdauer & Survival',
+    minDurationSec: 480,
+    maxDurationSec: 7200,
+    description: 'Extremmärsche, Kälte-Tests und Outdoor-Durchhalteprojekte'
+  },
+  {
+    handle: '@RooflessCat',
+    name: 'Roofless Cat',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Bikepacking & Reise',
+    minDurationSec: 480,
+    maxDurationSec: 7200,
+    description: 'Ehrliche Langstrecken-Radreisen und Outdoor-Dokus'
+  },
+  {
+    handle: '@MissionErde',
+    name: 'Robert Marc Lehmann',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Natur & Artenschutz',
+    minDurationSec: 420,
+    maxDurationSec: 5400,
+    description: 'Tierwelt, Tauchexpeditionen und Naturschutz-Reportagen vor Ort'
+  },
+  {
+    handle: '@f2theabio',
+    name: 'Fabio Schäfer',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Outdoor & Bike',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Wildnis-Trips, Trailbau und Ausdauer-Challenges draußen'
+  },
+  {
+    handle: '@hannahassil',
+    name: 'Hannah Assil',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Wildnis & Trekking',
+    minDurationSec: 420,
+    maxDurationSec: 4800,
+    description: 'Ruhige Wildnis-Touren, Bushcraft und Naturbeobachtungen'
+  },
+  {
+    handle: '@Naturensoehne',
+    name: 'Naturensöhne',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Bushcraft & Bau',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Handwerkliche Waldprojekte, Unterkünfte und Outdoor-Technik'
+  },
+  {
+    handle: '@SurvivalMattin',
+    name: 'Survival Mattin',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Bushcraft & Touren',
+    minDurationSec: 420,
+    maxDurationSec: 4800,
+    description: 'Wald-Biwaks, Ausrüstungstests und Survival-Praxis'
+  },
+
+  // --- REPORTAGEN, SELBSTEXPERIMENTE & DEEP-DIVES (WIE TOMATOLIX & THE FRANKLIN) ---
+  {
+    handle: '@tomatolix',
+    name: 'tomatolix',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Selbstexperimente',
+    minDurationSec: 420,
+    maxDurationSec: 5400,
+    description: 'Tiefgehende Selbstexperimente und ehrliche Einblicke in fremde Lebenswelten'
+  },
+  {
+    handle: '@the.franklin',
+    name: 'The Franklin',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Reportage & Story',
+    minDurationSec: 420,
+    maxDurationSec: 5400,
+    description: 'Stark erzählte Reportagen, Selbsttests und besondere Phänomene'
+  },
+  {
+    handle: '@pulsreportage',
+    name: 'PULS Reportage',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Selbstversuch & Alltag',
+    minDurationSec: 360,
+    maxDurationSec: 3600,
+    description: 'Authentische Selbstversuche und Reportagen aus dem echten Leben'
+  },
+  {
+    handle: '@STRG_F',
+    name: 'STRG_F',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Investigativ-Doku',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Investigative Recherchen zu Gesellschaft, Wirtschaft und Verbrechen'
+  },
+  {
+    handle: '@DieFrage',
+    name: 'Die Frage',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Doku-Reportage',
+    minDurationSec: 360,
+    maxDurationSec: 3000,
+    description: 'Einfühlsame Langzeit-Reportagen zu persönlichen und gesellschaftlichen Fragen'
+  },
+  {
+    handle: '@ykollektiv',
+    name: 'Y-Kollektiv',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Milieu-Reportage',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Reportagen direkt aus unterschiedlichen Lebensrealitäten und Milieus'
+  },
+  {
+    handle: '@2BoredGuysOfficial',
+    name: '2 Bored Guys',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Kultur & Recherche',
+    minDurationSec: 420,
+    maxDurationSec: 4200,
+    description: 'Hintergründige Dokus über Medien, Konzerne und Internetphänomene'
+  },
+  {
+    handle: '@Jules1',
+    name: 'Jules',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Netz- & Kultur-Essays',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Aufwendig recherchierte Geschichten über Netzphänomene und Zeitgeist'
+  },
+  {
+    handle: '@Ultralativ',
+    name: 'Ultralativ',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Medienanalyse',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Kluge Analysen zu Algorithmen, Medien und Internetkultur'
+  },
+  {
+    handle: '@RobBubble',
+    name: 'RobBubble',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Verbraucherschutz',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Recherchen über Geschäftsmodelle, Plattformen und fragwürdige Trends'
+  },
+  {
+    handle: '@fearlessandfar',
+    name: 'Fearless & Far',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Kulturen & Expedition',
+    minDurationSec: 480,
+    maxDurationSec: 4200,
+    description: 'Respektvolle Begegnungen mit traditionellem Handwerk und Kulturen'
+  },
+  {
+    handle: '@PeterSantenello',
+    name: 'Peter Santenello',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'On-the-Ground Doku',
+    minDurationSec: 600,
+    maxDurationSec: 5400,
+    description: 'Unaufgeregte Gespräche und Einblicke in unterschiedlichste Regionen'
+  },
+  {
+    handle: '@IndigoTraveller',
+    name: 'Indigo Traveller',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Welt-Reportage',
+    minDurationSec: 480,
+    maxDurationSec: 4800,
+    description: 'Reportagen vor Ort in selten besuchten Ländern ohne Sensationsgier'
+  },
+  {
+    handle: '@YesTheory',
+    name: 'Yes Theory',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Menschliche Stories',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Große Reise- und Begegnungsprojekte rund um die Welt'
+  },
+
   // --- WELT-NEWS & HINTERGRÜNDE ---
   {
     handle: '@ARTEde',
@@ -1200,7 +1606,7 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Sachliche geopolitische Analysen und Machtverschiebungen weltweit'
   },
 
-  // --- STORYTELLING, WIRTSCHAFT & WISSEN (PASSEND ZU DEINEN ABOS) ---
+  // --- STORYTELLING, WIRTSCHAFT, HANDWERK & WISSEN ---
   {
     handle: '@Simplicissimus',
     channelId: 'UCKGMHVipEvuZudhHD05FOYA',
@@ -1221,6 +1627,36 @@ export const CURATED_WHITELIST_CHANNELS = [
     minDurationSec: 300,
     maxDurationSec: 3000,
     description: 'Henning Laakmann: tiefgehende Erklärungen zu Wirtschaft, Technik, Infrastruktur & Alltag'
+  },
+  {
+    handle: '@MrWissen2go',
+    name: 'MrWissen2go',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Politik & Geschichte',
+    minDurationSec: 300,
+    maxDurationSec: 2400,
+    description: 'Verständliche Einordnung aktueller Politik und Zeitgeschichte'
+  },
+  {
+    handle: '@TerraXLeschundCo',
+    name: 'Terra X Lesch & Co',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Physik & Kosmos',
+    minDurationSec: 300,
+    maxDurationSec: 2700,
+    description: 'Naturwissenschaften, Klima und Kosmologie sachlich erklärt'
+  },
+  {
+    handle: '@DoktorWhatson',
+    name: 'Doktor Whatson',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Wissenschaft & KI',
+    minDurationSec: 300,
+    maxDurationSec: 2700,
+    description: 'Fundierte Deep-Dives zu Technologie, Medizin und Physik'
   },
   {
     handle: '@business',
@@ -1245,6 +1681,26 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Nüchterne, unterhaltsame Finanzanalysen ohne Hype oder Verkaufsshow'
   },
   {
+    handle: '@ModernMBA',
+    name: 'Modern MBA',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Unternehmens-Fallstudien',
+    minDurationSec: 480,
+    maxDurationSec: 3600,
+    description: 'Tiefe Business-Case-Studies abseits von Startup-Klischees'
+  },
+  {
+    handle: '@Asianometry',
+    name: 'Asianometry',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Halbleiter & Industrie',
+    minDurationSec: 420,
+    maxDurationSec: 3000,
+    description: 'Hochpräzise Analysen zu Chips, Industriepolitik und Wirtschaftsgeschichte'
+  },
+  {
     handle: '@Wendoverproductions',
     channelId: 'UC9RM-iSvTu1uPJb8X5yp3EQ',
     name: 'Wendover Productions',
@@ -1254,6 +1710,26 @@ export const CURATED_WHITELIST_CHANNELS = [
     minDurationSec: 420,
     maxDurationSec: 2400,
     description: 'Warum moderne Infrastruktur, Luftfahrt, Energie und Lieferketten so funktionieren'
+  },
+  {
+    handle: '@RealLifeLore',
+    name: 'RealLifeLore',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Geografie & Geopolitik',
+    minDurationSec: 480,
+    maxDurationSec: 4200,
+    description: 'Große geopolitische und geografische Zusammenhänge visuell erklärt'
+  },
+  {
+    handle: '@fern-tv',
+    name: 'Fern',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Investigativ-Animation',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Visuell herausragende Recherchen zu Verbrechen, Tech und Geschichte'
   },
   {
     handle: '@PolyMatter',
@@ -1289,6 +1765,96 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Packende Experimente und Aha-Effekte aus Physik, Technik und Naturwissenschaft'
   },
   {
+    handle: '@smartereveryday',
+    name: 'SmarterEveryDay',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Physik & Technik',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Neugiergetriebene Hochgeschwindigkeits- und Ingenieurs-Erkundungen'
+  },
+  {
+    handle: '@RealEngineering',
+    name: 'Real Engineering',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Ingenieurskunst',
+    minDurationSec: 420,
+    maxDurationSec: 3000,
+    description: 'Wie Flugzeuge, Raketen, Brücken und Werkstoffe wirklich konstruiert werden'
+  },
+  {
+    handle: '@PracticalEngineeringChannel',
+    name: 'Practical Engineering',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Infrastruktur & Bau',
+    minDurationSec: 360,
+    maxDurationSec: 2400,
+    description: 'Tiefbau, Wasserbau, Stromnetze und Infrastruktur mit Modellen erklärt'
+  },
+  {
+    handle: '@MustardChannel',
+    name: 'Mustard',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Technikgeschichte',
+    minDurationSec: 420,
+    maxDurationSec: 2400,
+    description: 'Geschichten legendärer Flugzeuge, Züge und technischer Meilensteine'
+  },
+  {
+    handle: '@StuffMadeHere',
+    name: 'Stuff Made Here',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Robotik & Erfindungen',
+    minDurationSec: 480,
+    maxDurationSec: 3600,
+    description: 'Komplexe mechanische Prototypen, CAD und Werkstatt-Problemlösung'
+  },
+  {
+    handle: '@CleoAbram',
+    name: 'Cleo Abram',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Zukunft & Forschung',
+    minDurationSec: 360,
+    maxDurationSec: 2400,
+    description: 'Verständliche Deep-Dives in Kernfusion, Quantencomputer und Medizin'
+  },
+  {
+    handle: '@JaredOwen',
+    name: 'Jared Owen',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: '3D-Technikanimation',
+    minDurationSec: 360,
+    maxDurationSec: 2400,
+    description: 'Detailreiche 3D-Querschnitte von Schiffen, Bauwerken und Maschinen'
+  },
+  {
+    handle: '@NileRed',
+    name: 'NileRed',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Chemie & Labor',
+    minDurationSec: 480,
+    maxDurationSec: 4800,
+    description: 'Ruhige, geduldige Langform-Chemieexperimente aus dem Labor'
+  },
+  {
+    handle: '@3blue1brown',
+    name: '3Blue1Brown',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Mathematik & KI',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Visuelle Intuition für Mathematik, Wahrscheinlichkeit und neuronale Netze'
+  },
+  {
     handle: '@BreakingLab',
     channelId: 'UCE2hJ9CYR57BYhk3TjGVG6w',
     name: 'Breaking Lab',
@@ -1309,6 +1875,66 @@ export const CURATED_WHITELIST_CHANNELS = [
     minDurationSec: 360,
     maxDurationSec: 1800,
     description: 'Visuell stark erzählte Wissenschaft und komplexe Systeme kompakt erklärt'
+  },
+  {
+    handle: '@mymechanics',
+    name: 'My Mechanics',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Handwerk & Restaurierung',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Präzise Werkstatt-Restaurierungen komplett ohne Hektik oder Gerede'
+  },
+  {
+    handle: '@AlecSteele',
+    name: 'Alec Steele',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Schmiedekunst & Bau',
+    minDurationSec: 480,
+    maxDurationSec: 3600,
+    description: 'Traditionelle Schmiedekunst und handwerkliche Langzeitprojekte'
+  },
+  {
+    handle: '@primitivetechnology9550',
+    name: 'Primitive Technology',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Naturhandwerk',
+    minDurationSec: 300,
+    maxDurationSec: 2400,
+    description: 'Stilles Bauen, Brennen und Werkeln nur mit Naturmaterialien'
+  },
+  {
+    handle: '@townsends',
+    name: 'Townsends',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Historisches Handwerk',
+    minDurationSec: 360,
+    maxDurationSec: 2400,
+    description: 'Ruhige Einblicke in Geschichte, Holzbau und Alltagskultur des 18. Jh.'
+  },
+  {
+    handle: '@StefanMilo',
+    name: 'Stefan Milo',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Archäologie & Geschichte',
+    minDurationSec: 480,
+    maxDurationSec: 3600,
+    description: 'Fesselnde archäologische Spurensuche zur Frühgeschichte der Menschheit'
+  },
+  {
+    handle: '@FallofCivilizations',
+    name: 'Fall of Civilizations',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Geschichts-Dokus',
+    minDurationSec: 1200,
+    maxDurationSec: 18000,
+    description: 'Epische, ruhige Langform-Dokus über Aufstieg und Fall historischer Reiche'
   },
 
   // --- SPORT & UNTERHALTUNG (GEZIELT GEFILTERT) ---

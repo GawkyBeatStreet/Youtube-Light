@@ -154,6 +154,8 @@ function loadState() {
     recentDiscoveryChannels: [],
     blockedDiscoveryChannels: [],
     enabledRubrics: TREND_RUBRICS.map((r) => r.id),
+    curatedMixV2: true,
+    curatedWhitelistV2: false,
     activeTrendRubric: 'all',
     whitelistVideos: [],
     resolvedChannelIds: {},
@@ -192,6 +194,14 @@ function loadState() {
     if (!parsed.entertainmentLimit30V1 && mergedBudgets.entertainmentLimitMin === 20) {
       mergedBudgets.entertainmentLimitMin = 30;
     }
+    const migratedRubrics = Array.isArray(parsed.enabledRubrics)
+      ? [...parsed.enabledRubrics]
+      : TREND_RUBRICS.map((r) => r.id);
+    if (!parsed.curatedMixV2) {
+      ['adventure', 'reportage'].forEach((id) => {
+        if (!migratedRubrics.includes(id)) migratedRubrics.push(id);
+      });
+    }
     return {
       ...fallback,
       ...parsed,
@@ -199,7 +209,9 @@ function loadState() {
       hideWatchedDefaultV2: true,
       customGoals: Array.isArray(parsed.customGoals) ? parsed.customGoals : [],
       recentDiscoveryChannels: Array.isArray(parsed.recentDiscoveryChannels) ? parsed.recentDiscoveryChannels : [],
-      enabledRubrics: Array.isArray(parsed.enabledRubrics) ? parsed.enabledRubrics : TREND_RUBRICS.map((r) => r.id),
+      enabledRubrics: migratedRubrics,
+      curatedMixV2: true,
+      curatedWhitelistV2: Boolean(parsed.curatedWhitelistV2),
       activeTrendRubric: parsed.activeTrendRubric || 'all',
       whitelistVideos: Array.isArray(parsed.whitelistVideos) ? parsed.whitelistVideos : [],
       resolvedChannelIds:
@@ -1971,15 +1983,42 @@ function renderTrendSection(inProgressIds, query) {
     })
     .sort((a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0));
 
-  // Vielfalt sichern: max. 2 Videos pro kuratiertem Kanal, insgesamt bis zu 8 aktuelle Videos
-  const perCh = {};
   const picked = [];
-  for (const v of matching) {
-    const k = (v.channelHandle || v.channelName || '').toLowerCase();
-    perCh[k] = (perCh[k] || 0) + 1;
-    if (perCh[k] <= 2) {
-      picked.push(v);
-      if (picked.length >= 8) break;
+  if (state.activeTrendRubric === 'all' && modeRubrics.length > 1) {
+    // Ausgewogener Mix über alle aktivierten Rubriken (max. 1 Video pro Kanal), damit schnelle News keine langsameren Adventure-/Doku-Kanäle verdrängen
+    const buckets = new Map(modeRubrics.map((r) => [r.id, []]));
+    matching.forEach((v) => {
+      if (buckets.has(v.rubric)) buckets.get(v.rubric).push(v);
+    });
+    const usedChannels = new Set();
+    const targetCount = 16;
+    let progress = true;
+    while (picked.length < targetCount && progress) {
+      progress = false;
+      for (const r of modeRubrics) {
+        const list = buckets.get(r.id) || [];
+        while (list.length > 0) {
+          const candidate = list.shift();
+          const chKey = (candidate.channelHandle || candidate.channelName || '').toLowerCase();
+          if (usedChannels.has(chKey)) continue;
+          usedChannels.add(chKey);
+          picked.push(candidate);
+          progress = true;
+          break;
+        }
+        if (picked.length >= targetCount) break;
+      }
+    }
+  } else {
+    // Spezifische Rubrik: max. 2 Videos pro kuratiertem Kanal, bis zu 18 aktuelle Videos
+    const perCh = {};
+    for (const v of matching) {
+      const k = (v.channelHandle || v.channelName || '').toLowerCase();
+      perCh[k] = (perCh[k] || 0) + 1;
+      if (perCh[k] <= 2) {
+        picked.push(v);
+        if (picked.length >= 18) break;
+      }
     }
   }
 
@@ -1992,13 +2031,14 @@ function renderTrendSection(inProgressIds, query) {
       els.trendSection.classList.add('hidden');
       if (els.homeSubsTitle) els.homeSubsTitle.classList.add('hidden');
     }
-    return;
+    return new Set();
   }
 
   els.trendSection.classList.remove('hidden');
   if (els.homeSubsTitle) els.homeSubsTitle.classList.remove('hidden');
   els.trendVideoGrid.innerHTML = picked.map((v) => createVideoCardHtml(v)).join('');
   attachVideoCardHandlers(els.trendVideoGrid);
+  return new Set(picked.map((v) => v.id));
 }
 
 function renderVideoViews() {
@@ -2039,10 +2079,10 @@ function renderVideoViews() {
     }
 
     const inProgressIds = new Set(inProgress.map((v) => v.id));
-    renderTrendSection(inProgressIds, query);
+    const trendPickedIds = renderTrendSection(inProgressIds, query);
 
     const algoVideos = getFilteredVideos({ applyFloodBrake: true, sortByScore: true }).filter(
-      (v) => !inProgressIds.has(v.id)
+      (v) => !inProgressIds.has(v.id) && !trendPickedIds.has(v.id)
     );
 
     if (algoVideos.length === 0 && inProgress.length === 0 && (els.trendSection?.classList.contains('hidden') ?? true)) {
@@ -2533,7 +2573,7 @@ async function fetchCuratedWhitelistVideos() {
   }
 
   const rawItems = [];
-  const batchSize = 5;
+  const batchSize = 8;
   for (let i = 0; i < activeWhitelist.length; i += batchSize) {
     const slice = activeWhitelist.slice(i, i + batchSize);
     await Promise.all(
@@ -2545,7 +2585,7 @@ async function fetchCuratedWhitelistVideos() {
           return ytApiFetch(
             `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(
               uuId
-            )}&maxResults=4`
+            )}&maxResults=3`
           );
         };
         try {
@@ -2627,17 +2667,26 @@ async function fetchCuratedWhitelistVideos() {
     });
   });
 
-  // Nach Aktualität sortieren & deduplizieren
+  // Nach Aktualität sortieren, deduplizieren & faire Limits je Rubrik + Kanal einhalten
   const seen = new Set();
+  const perChannelCount = {};
+  const perRubricCount = {};
   state.whitelistVideos = collected
     .sort((a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0))
     .filter((v) => {
       if (seen.has(v.id)) return false;
       seen.add(v.id);
+      const chKey = (v.channelHandle || v.channelName || '').toLowerCase();
+      const rubKey = v.rubric || 'other';
+      if ((perChannelCount[chKey] || 0) >= 2) return false;
+      if ((perRubricCount[rubKey] || 0) >= 36) return false;
+      perChannelCount[chKey] = (perChannelCount[chKey] || 0) + 1;
+      perRubricCount[rubKey] = (perRubricCount[rubKey] || 0) + 1;
       return true;
     })
-    .slice(0, 60);
+    .slice(0, 160);
 
+  state.curatedWhitelistV2 = true;
   return state.whitelistVideos.length;
 }
 
@@ -4266,10 +4315,10 @@ async function init() {
   renderAllViews();
   loadYouTubeIframeApi();
 
-  // Automatische Aktualisierung beim Start (Abos + kuratierte Trend-/News-/Sport-Whitelist)
+  // Automatische Aktualisierung beim Start (Abos + kuratierte Trend-/Adventure-/News-/Sport-Whitelist)
   const hasApiKey = Boolean((state.apiConfig.apiKey || '').trim());
   const stale = Date.now() - (state.lastFeedSyncAt || 0) > 30 * 60 * 1000;
-  const needsWhitelist = (state.whitelistVideos || []).length === 0;
+  const needsWhitelist = (state.whitelistVideos || []).length === 0 || !state.curatedWhitelistV2;
   if (hasApiKey && (stale || needsWhitelist)) {
     fetchLiveUploadsViaUuTrick({ silent: true });
   }
