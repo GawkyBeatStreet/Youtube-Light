@@ -1396,6 +1396,16 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Tierwelt, Tauchexpeditionen und Naturschutz-Reportagen vor Ort'
   },
   {
+    handle: '@FritzMeinecke',
+    name: 'Fritz Meinecke',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Outdoor & Survival',
+    minDurationSec: 480,
+    maxDurationSec: 7200,
+    description: 'Große Outdoor-, Bikepacking- und Survival-Touren'
+  },
+  {
     handle: '@hannahassil',
     name: 'Hannah Assil',
     rubric: 'adventure',
@@ -1466,6 +1476,16 @@ export const CURATED_WHITELIST_CHANNELS = [
     minDurationSec: 420,
     maxDurationSec: 5400,
     description: 'Stark erzählte Reportagen, Selbsttests und besondere Phänomene'
+  },
+  {
+    handle: '@STRG_F',
+    name: 'STRG_F',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Investigativ-Doku',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Investigative Recherchen zu Gesellschaft, Wirtschaft und Verbrechen'
   },
   {
     handle: '@fearlessandfar',
@@ -1933,6 +1953,17 @@ export const CURATED_WHITELIST_CHANNELS = [
     minDurationSec: 600,
     maxDurationSec: 5400,
     description: 'Originelle, tief recherchierte Ingenieurs-Analysen zu Alltagstechnik'
+  },
+  {
+    handle: '@BreakingLab',
+    channelId: 'UCE2hJ9CYR57BYhk3TjGVG6w',
+    name: 'Breaking Lab',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Wissenschaft & Zukunft',
+    minDurationSec: 300,
+    maxDurationSec: 2100,
+    description: 'Fundierte deutsche Wissenschafts- und Tech-Erklärungen'
   },
   {
     handle: '@kurzgesagt',
