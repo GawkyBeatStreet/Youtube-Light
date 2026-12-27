@@ -1316,24 +1316,64 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Originelle Langstrecken-Expeditionen mit viel DIY-Einfallsreichtum'
   },
   {
-    handle: '@FritzMeinecke',
-    name: 'Fritz Meinecke',
+    handle: '@erik_normark',
+    name: 'Erik Normark',
     rubric: 'adventure',
     category: 'learning',
-    topic: 'Outdoor & Survival',
+    topic: 'Natur & Bushcraft',
     minDurationSec: 480,
-    maxDurationSec: 7200,
-    description: 'Große Outdoor-, Bikepacking- und Survival-Touren'
+    maxDurationSec: 5400,
+    description: 'Ultra-ruhige, filmisch gedrehte Natur- und Waldtouren aus Schweden'
   },
   {
-    handle: '@OttoBulletproof',
-    name: 'OttoBulletproof',
+    handle: '@MySelfReliance',
+    name: 'My Self Reliance',
     rubric: 'adventure',
     category: 'learning',
-    topic: 'Ausdauer & Survival',
+    topic: 'Blockhütte & Wildnis',
     minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Autarkes Blockhütten- und Naturleben in Ontario auf Kino-Niveau'
+  },
+  {
+    handle: '@MartijnDoolaard',
+    name: 'Martijn Doolaard',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Alpen & Handwerk',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Bildgewaltige, entschleunigte Restaurierung zweier Steinhäuser in den Alpen'
+  },
+  {
+    handle: '@AdventureArchives',
+    name: 'Adventure Archives',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Wildnis-Dokus',
+    minDurationSec: 600,
     maxDurationSec: 7200,
-    description: 'Extremmärsche, Kälte-Tests und Outdoor-Durchhalteprojekte'
+    description: 'Ruhig und cineastisch erzählte Mehrtagestouren durch entlegene Natur'
+  },
+  {
+    handle: '@al_humphreys',
+    name: 'Alastair Humphreys',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Microadventures',
+    minDurationSec: 360,
+    maxDurationSec: 4800,
+    description: 'Nachdenkliche Natur- und Mikroabenteuer ohne laute YouTube-Inszenierung'
+  },
+  {
+    handle: '@MediocreAmateur',
+    name: 'Mediocre Amateur',
+    rubric: 'adventure',
+    category: 'learning',
+    topic: 'Alpin & Expedition',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Ehrliche, hochwertig gefilmte Berg- und Klettertouren'
   },
   {
     handle: '@RooflessCat',
@@ -1356,16 +1396,6 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Tierwelt, Tauchexpeditionen und Naturschutz-Reportagen vor Ort'
   },
   {
-    handle: '@f2theabio',
-    name: 'Fabio Schäfer',
-    rubric: 'adventure',
-    category: 'learning',
-    topic: 'Outdoor & Bike',
-    minDurationSec: 480,
-    maxDurationSec: 5400,
-    description: 'Wildnis-Trips, Trailbau und Ausdauer-Challenges draußen'
-  },
-  {
     handle: '@hannahassil',
     name: 'Hannah Assil',
     rubric: 'adventure',
@@ -1375,28 +1405,48 @@ export const CURATED_WHITELIST_CHANNELS = [
     maxDurationSec: 4800,
     description: 'Ruhige Wildnis-Touren, Bushcraft und Naturbeobachtungen'
   },
+
+  // --- REPORTAGEN, VISUELLER JOURNALISMUS & SELBSTEXPERIMENTE (WIE JOHNNY HARRIS, TOMATOLIX & THE FRANKLIN) ---
   {
-    handle: '@Naturensoehne',
-    name: 'Naturensöhne',
-    rubric: 'adventure',
+    handle: '@johnnyharris',
+    name: 'Johnny Harris',
+    rubric: 'reportage',
     category: 'learning',
-    topic: 'Bushcraft & Bau',
+    topic: 'Visueller Journalismus',
     minDurationSec: 480,
     maxDurationSec: 5400,
-    description: 'Handwerkliche Waldprojekte, Unterkünfte und Outdoor-Technik'
+    description: 'Cineastische Vor-Ort-Recherchen, Kartenjournalismus und starkes Storytelling'
   },
   {
-    handle: '@SurvivalMattin',
-    name: 'Survival Mattin',
-    rubric: 'adventure',
+    handle: '@samellis',
+    name: 'Search Party',
+    rubric: 'reportage',
     category: 'learning',
-    topic: 'Bushcraft & Touren',
+    topic: 'Journalismus & Karten',
     minDurationSec: 420,
-    maxDurationSec: 4800,
-    description: 'Wald-Biwaks, Ausrüstungstests und Survival-Praxis'
+    maxDurationSec: 3600,
+    description: 'Ex-Vox-Journalist Sam Ellis: hochpräziser visueller Welt- & Sportjournalismus'
   },
-
-  // --- REPORTAGEN, SELBSTEXPERIMENTE & DEEP-DIVES (WIE TOMATOLIX & THE FRANKLIN) ---
+  {
+    handle: '@Vox',
+    name: 'Vox',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Hintergrund & Design',
+    minDurationSec: 300,
+    maxDurationSec: 2400,
+    description: 'Stilprägende visuelle Erklärjournalismus-Stücke zu Politik, Kultur & Design'
+  },
+  {
+    handle: '@vanneistat',
+    name: 'Van Neistat',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Autorenfilm & Handwerk',
+    minDurationSec: 360,
+    maxDurationSec: 3600,
+    description: 'Unverwechselbares Autoren-Filmmaking über Handwerk, Leben und Geisteshaltung'
+  },
   {
     handle: '@tomatolix',
     name: 'tomatolix',
@@ -1416,86 +1466,6 @@ export const CURATED_WHITELIST_CHANNELS = [
     minDurationSec: 420,
     maxDurationSec: 5400,
     description: 'Stark erzählte Reportagen, Selbsttests und besondere Phänomene'
-  },
-  {
-    handle: '@pulsreportage',
-    name: 'PULS Reportage',
-    rubric: 'reportage',
-    category: 'learning',
-    topic: 'Selbstversuch & Alltag',
-    minDurationSec: 360,
-    maxDurationSec: 3600,
-    description: 'Authentische Selbstversuche und Reportagen aus dem echten Leben'
-  },
-  {
-    handle: '@STRG_F',
-    name: 'STRG_F',
-    rubric: 'reportage',
-    category: 'learning',
-    topic: 'Investigativ-Doku',
-    minDurationSec: 420,
-    maxDurationSec: 3600,
-    description: 'Investigative Recherchen zu Gesellschaft, Wirtschaft und Verbrechen'
-  },
-  {
-    handle: '@DieFrage',
-    name: 'Die Frage',
-    rubric: 'reportage',
-    category: 'learning',
-    topic: 'Doku-Reportage',
-    minDurationSec: 360,
-    maxDurationSec: 3000,
-    description: 'Einfühlsame Langzeit-Reportagen zu persönlichen und gesellschaftlichen Fragen'
-  },
-  {
-    handle: '@ykollektiv',
-    name: 'Y-Kollektiv',
-    rubric: 'reportage',
-    category: 'learning',
-    topic: 'Milieu-Reportage',
-    minDurationSec: 420,
-    maxDurationSec: 3600,
-    description: 'Reportagen direkt aus unterschiedlichen Lebensrealitäten und Milieus'
-  },
-  {
-    handle: '@2BoredGuysOfficial',
-    name: '2 Bored Guys',
-    rubric: 'reportage',
-    category: 'learning',
-    topic: 'Kultur & Recherche',
-    minDurationSec: 420,
-    maxDurationSec: 4200,
-    description: 'Hintergründige Dokus über Medien, Konzerne und Internetphänomene'
-  },
-  {
-    handle: '@Jules1',
-    name: 'Jules',
-    rubric: 'reportage',
-    category: 'learning',
-    topic: 'Netz- & Kultur-Essays',
-    minDurationSec: 600,
-    maxDurationSec: 7200,
-    description: 'Aufwendig recherchierte Geschichten über Netzphänomene und Zeitgeist'
-  },
-  {
-    handle: '@Ultralativ',
-    name: 'Ultralativ',
-    rubric: 'reportage',
-    category: 'learning',
-    topic: 'Medienanalyse',
-    minDurationSec: 420,
-    maxDurationSec: 3600,
-    description: 'Kluge Analysen zu Algorithmen, Medien und Internetkultur'
-  },
-  {
-    handle: '@RobBubble',
-    name: 'RobBubble',
-    rubric: 'reportage',
-    category: 'learning',
-    topic: 'Verbraucherschutz',
-    minDurationSec: 420,
-    maxDurationSec: 3600,
-    description: 'Recherchen über Geschäftsmodelle, Plattformen und fragwürdige Trends'
   },
   {
     handle: '@fearlessandfar',
@@ -1629,16 +1599,6 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Henning Laakmann: tiefgehende Erklärungen zu Wirtschaft, Technik, Infrastruktur & Alltag'
   },
   {
-    handle: '@MrWissen2go',
-    name: 'MrWissen2go',
-    rubric: 'knowledge',
-    category: 'learning',
-    topic: 'Politik & Geschichte',
-    minDurationSec: 300,
-    maxDurationSec: 2400,
-    description: 'Verständliche Einordnung aktueller Politik und Zeitgeschichte'
-  },
-  {
     handle: '@TerraXLeschundCo',
     name: 'Terra X Lesch & Co',
     rubric: 'knowledge',
@@ -1649,14 +1609,44 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Naturwissenschaften, Klima und Kosmologie sachlich erklärt'
   },
   {
-    handle: '@DoktorWhatson',
-    name: 'Doktor Whatson',
+    handle: '@LEMMiNO',
+    name: 'LEMMiNO',
     rubric: 'knowledge',
     category: 'learning',
-    topic: 'Wissenschaft & KI',
-    minDurationSec: 300,
-    maxDurationSec: 2700,
-    description: 'Fundierte Deep-Dives zu Technologie, Medizin und Physik'
+    topic: 'Dokumentarfilm',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Kino-Niveau bei Recherche, Grafik, Sounddesign und Langform-Storytelling'
+  },
+  {
+    handle: '@Defunctland',
+    name: 'Defunctland',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Kultur- & Technik-Doku',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Dokumentarfilme auf Spielfilmniveau über vergessene Großprojekte & Design'
+  },
+  {
+    handle: '@BobbyBroccoli',
+    name: 'BobbyBroccoli',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Wissenschafts-Doku',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Packend recherchierte Langform-Dokus zu Physik, Forschung und Skandalen'
+  },
+  {
+    handle: '@neoexplains',
+    name: 'neo',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Visuelle Doku',
+    minDurationSec: 360,
+    maxDurationSec: 3600,
+    description: 'Erstklassig animierte Kurz-Dokus über Systeme, Architektur und Weltgeschehen'
   },
   {
     handle: '@business',
@@ -1712,24 +1702,54 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Warum moderne Infrastruktur, Luftfahrt, Energie und Lieferketten so funktionieren'
   },
   {
-    handle: '@RealLifeLore',
-    name: 'RealLifeLore',
+    handle: '@Kraut',
+    name: 'Kraut',
     rubric: 'knowledge',
     category: 'learning',
-    topic: 'Geografie & Geopolitik',
-    minDurationSec: 480,
-    maxDurationSec: 4200,
-    description: 'Große geopolitische und geografische Zusammenhänge visuell erklärt'
+    topic: 'Geopolitik & Geschichte',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Tiefgründige historische und geopolitische Langform-Essays'
   },
   {
-    handle: '@fern-tv',
-    name: 'Fern',
+    handle: '@PerunAU',
+    name: 'Perun',
     rubric: 'knowledge',
     category: 'learning',
-    topic: 'Investigativ-Animation',
+    topic: 'Strategie & Ökonomie',
+    minDurationSec: 1200,
+    maxDurationSec: 7200,
+    description: 'Unübertroffene analytische Tiefe zu Verteidigungsökonomie und Logistik'
+  },
+  {
+    handle: '@EpichistoryTv',
+    name: 'Epic History TV',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Weltgeschichte',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Aufwendig produzierte, kartengestützte Geschichts-Dokumentationen'
+  },
+  {
+    handle: '@realtimehistory',
+    name: 'Real Time History',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Zeitgeschichte',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Quellennahe, ruhige Geschichts-Dokus jenseits von Schulbuch-Klischees'
+  },
+  {
+    handle: '@TheOperationsRoom',
+    name: 'The Operations Room',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Kartenanalyse',
     minDurationSec: 420,
-    maxDurationSec: 3600,
-    description: 'Visuell herausragende Recherchen zu Verbrechen, Tech und Geschichte'
+    maxDurationSec: 4200,
+    description: 'Hochpräzise, sachliche Karten-Rekonstruktionen historischer Operationen'
   },
   {
     handle: '@PolyMatter',
@@ -1855,15 +1875,64 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Visuelle Intuition für Mathematik, Wahrscheinlichkeit und neuronale Netze'
   },
   {
-    handle: '@BreakingLab',
-    channelId: 'UCE2hJ9CYR57BYhk3TjGVG6w',
-    name: 'Breaking Lab',
+    handle: '@JacobGeller',
+    name: 'Jacob Geller',
     rubric: 'knowledge',
     category: 'learning',
-    topic: 'Wissenschaft & Zukunft',
-    minDurationSec: 300,
-    maxDurationSec: 2100,
-    description: 'Fundierte deutsche Wissenschafts- und Tech-Erklärungen'
+    topic: 'Kultur & Essays',
+    minDurationSec: 600,
+    maxDurationSec: 5400,
+    description: 'Literarisch-filmische Essays über Architektur, Geschichte, Kunst & Psychologie'
+  },
+  {
+    handle: '@SolarSands',
+    name: 'Solar Sands',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Kunst & Architektur',
+    minDurationSec: 480,
+    maxDurationSec: 5400,
+    description: 'Tiefgehende Essays über Ästhetik, Bauwerke und Kunstgeschichte'
+  },
+  {
+    handle: '@Nerdwriter1',
+    name: 'Nerdwriter1',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Film & Storytelling',
+    minDurationSec: 360,
+    maxDurationSec: 2400,
+    description: 'Präzise Video-Essays über Filmregie, Malerei, Literatur und Kultur'
+  },
+  {
+    handle: '@CoolWorldsLab',
+    name: 'Cool Worlds',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Astrophysik',
+    minDurationSec: 600,
+    maxDurationSec: 5400,
+    description: 'Columbia-Astrophysiker David Kipping: echte Forschung ohne Sensationsgier'
+  },
+  {
+    handle: '@astrumspace',
+    name: 'Astrum',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Weltraum & Wissenschaft',
+    minDurationSec: 480,
+    maxDurationSec: 4800,
+    description: 'Bildgewaltige, wissenschaftlich saubere Dokumentationen über das Sonnensystem'
+  },
+  {
+    handle: '@TechnologyConnections',
+    name: 'Technology Connections',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Technik im Detail',
+    minDurationSec: 600,
+    maxDurationSec: 5400,
+    description: 'Originelle, tief recherchierte Ingenieurs-Analysen zu Alltagstechnik'
   },
   {
     handle: '@kurzgesagt',

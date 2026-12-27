@@ -155,7 +155,7 @@ function loadState() {
     blockedDiscoveryChannels: [],
     enabledRubrics: TREND_RUBRICS.map((r) => r.id),
     curatedMixV2: true,
-    curatedWhitelistV2: false,
+    curatedWhitelistV3: false,
     activeTrendRubric: 'all',
     whitelistVideos: [],
     resolvedChannelIds: {},
@@ -211,7 +211,7 @@ function loadState() {
       recentDiscoveryChannels: Array.isArray(parsed.recentDiscoveryChannels) ? parsed.recentDiscoveryChannels : [],
       enabledRubrics: migratedRubrics,
       curatedMixV2: true,
-      curatedWhitelistV2: Boolean(parsed.curatedWhitelistV2),
+      curatedWhitelistV3: Boolean(parsed.curatedWhitelistV3),
       activeTrendRubric: parsed.activeTrendRubric || 'all',
       whitelistVideos: Array.isArray(parsed.whitelistVideos) ? parsed.whitelistVideos : [],
       resolvedChannelIds:
@@ -1964,10 +1964,12 @@ function renderTrendSection(inProgressIds, query) {
 
   const watchedSet = new Set(state.watchedIds || []);
   const blockedSet = new Set((state.blockedDiscoveryChannels || []).map((s) => String(s).toLowerCase()));
+  const activeWhitelistHandles = new Set(CURATED_WHITELIST_CHANNELS.map((ch) => (ch.handle || '').toLowerCase()));
   const qLower = (query || '').toLowerCase();
 
   const matching = (state.whitelistVideos || [])
     .filter((v) => {
+      if (!activeWhitelistHandles.has((v.channelHandle || '').toLowerCase())) return false;
       if (!validRubricIds.has(v.rubric)) return false;
       if (state.activeTrendRubric !== 'all' && v.rubric !== state.activeTrendRubric) return false;
       if (inProgressIds.has(v.id)) return false;
@@ -2686,7 +2688,7 @@ async function fetchCuratedWhitelistVideos() {
     })
     .slice(0, 160);
 
-  state.curatedWhitelistV2 = true;
+  state.curatedWhitelistV3 = true;
   return state.whitelistVideos.length;
 }
 
@@ -4318,7 +4320,7 @@ async function init() {
   // Automatische Aktualisierung beim Start (Abos + kuratierte Trend-/Adventure-/News-/Sport-Whitelist)
   const hasApiKey = Boolean((state.apiConfig.apiKey || '').trim());
   const stale = Date.now() - (state.lastFeedSyncAt || 0) > 30 * 60 * 1000;
-  const needsWhitelist = (state.whitelistVideos || []).length === 0 || !state.curatedWhitelistV2;
+  const needsWhitelist = (state.whitelistVideos || []).length === 0 || !state.curatedWhitelistV3;
   if (hasApiKey && (stale || needsWhitelist)) {
     fetchLiveUploadsViaUuTrick({ silent: true });
   }
