@@ -155,7 +155,7 @@ function loadState() {
     blockedDiscoveryChannels: [],
     enabledRubrics: TREND_RUBRICS.map((r) => r.id),
     curatedMixV2: true,
-    curatedWhitelistV4: false,
+    curatedWhitelistV5: false,
     activeTrendRubric: 'all',
     whitelistVideos: [],
     resolvedChannelIds: {},
@@ -211,7 +211,7 @@ function loadState() {
       recentDiscoveryChannels: Array.isArray(parsed.recentDiscoveryChannels) ? parsed.recentDiscoveryChannels : [],
       enabledRubrics: migratedRubrics,
       curatedMixV2: true,
-      curatedWhitelistV4: Boolean(parsed.curatedWhitelistV4),
+      curatedWhitelistV5: Boolean(parsed.curatedWhitelistV5),
       activeTrendRubric: parsed.activeTrendRubric || 'all',
       whitelistVideos: Array.isArray(parsed.whitelistVideos) ? parsed.whitelistVideos : [],
       resolvedChannelIds:
@@ -2688,7 +2688,7 @@ async function fetchCuratedWhitelistVideos() {
     })
     .slice(0, 160);
 
-  state.curatedWhitelistV4 = true;
+  state.curatedWhitelistV5 = true;
   return state.whitelistVideos.length;
 }
 
@@ -4320,7 +4320,7 @@ async function init() {
   // Automatische Aktualisierung beim Start (Abos + kuratierte Trend-/Adventure-/News-/Sport-Whitelist)
   const hasApiKey = Boolean((state.apiConfig.apiKey || '').trim());
   const stale = Date.now() - (state.lastFeedSyncAt || 0) > 30 * 60 * 1000;
-  const needsWhitelist = (state.whitelistVideos || []).length === 0 || !state.curatedWhitelistV4;
+  const needsWhitelist = (state.whitelistVideos || []).length === 0 || !state.curatedWhitelistV5;
   if (hasApiKey && (stale || needsWhitelist)) {
     fetchLiveUploadsViaUuTrick({ silent: true });
   }

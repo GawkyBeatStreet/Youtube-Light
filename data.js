@@ -1416,7 +1416,7 @@ export const CURATED_WHITELIST_CHANNELS = [
     description: 'Ruhige Wildnis-Touren, Bushcraft und Naturbeobachtungen'
   },
 
-  // --- REPORTAGEN, VISUELLER JOURNALISMUS & SELBSTEXPERIMENTE (WIE JOHNNY HARRIS, TOMATOLIX & THE FRANKLIN) ---
+  // --- NEWPRESS, VISUELLER JOURNALISMUS & SELBSTEXPERIMENTE (JOHNNY HARRIS, TOMATOLIX & THE FRANKLIN) ---
   {
     handle: '@johnnyharris',
     name: 'Johnny Harris',
@@ -1425,7 +1425,7 @@ export const CURATED_WHITELIST_CHANNELS = [
     topic: 'Visueller Journalismus',
     minDurationSec: 480,
     maxDurationSec: 5400,
-    description: 'Cineastische Vor-Ort-Recherchen, Kartenjournalismus und starkes Storytelling'
+    description: 'Newpress: cineastische Vor-Ort-Recherchen, Kartenjournalismus und starkes Storytelling'
   },
   {
     handle: '@samellis',
@@ -1435,7 +1435,67 @@ export const CURATED_WHITELIST_CHANNELS = [
     topic: 'Journalismus & Karten',
     minDurationSec: 420,
     maxDurationSec: 3600,
-    description: 'Ex-Vox-Journalist Sam Ellis: hochpräziser visueller Welt- & Sportjournalismus'
+    description: 'Newpress (Sam Ellis, Ex-Vox): hochpräziser visueller Welt- & Sportjournalismus'
+  },
+  {
+    handle: '@christophe',
+    name: 'Tunnel Vision',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Newpress & Recherche',
+    minDurationSec: 420,
+    maxDurationSec: 4800,
+    description: 'Newpress (Christophe Haubursin, Ex-Vox): tiefgehende Story-Recherchen & Kultur-Obsessionen'
+  },
+  {
+    handle: '@maxfisher',
+    name: 'The Bigger Picture',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Newpress & Weltlage',
+    minDurationSec: 420,
+    maxDurationSec: 4800,
+    description: 'Newpress (Max Fisher, Ex-NYT): globale Machtdynamiken, Gesellschaft & Geopolitik'
+  },
+  {
+    handle: '@Howtown',
+    name: 'Howtown',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Wissenschaft & Story',
+    minDurationSec: 360,
+    maxDurationSec: 3600,
+    description: 'Ex-Vox (Joss Fong & Adam Cole): brillant recherchierter visueller Wissenschafts-Journalismus'
+  },
+  {
+    handle: '@PhilEdwardsInc',
+    name: 'Phil Edwards',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Kultur- & Alltagsdoku',
+    minDurationSec: 360,
+    maxDurationSec: 3600,
+    description: 'Ex-Vox: außergewöhnlich erzählte Mikro-Geschichten hinter Kultur, Medien & Design'
+  },
+  {
+    handle: '@moreperfectunion',
+    name: 'More Perfect Union',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Investigativ-Reportage',
+    minDurationSec: 360,
+    maxDurationSec: 3600,
+    description: 'Tiefgehende Vor-Ort-Reportagen zu Wirtschaft, Infrastruktur und Konzernmacht'
+  },
+  {
+    handle: '@answerinprogress',
+    name: 'Answer in Progress',
+    rubric: 'reportage',
+    category: 'learning',
+    topic: 'Autoren-Mini-Dokus',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Neugierige, liebevoll produzierte Video-Essays mit eigener Handschrift'
   },
   {
     handle: '@Vox',
@@ -1637,6 +1697,66 @@ export const CURATED_WHITELIST_CHANNELS = [
     minDurationSec: 600,
     maxDurationSec: 7200,
     description: 'Kino-Niveau bei Recherche, Grafik, Sounddesign und Langform-Storytelling'
+  },
+  {
+    handle: '@hoog-youtube',
+    name: 'Hoog',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Visuelle 3D-Doku',
+    minDurationSec: 480,
+    maxDurationSec: 4800,
+    description: 'Hochwertig animierte Dokumentationen über Systeme, Kriminalfälle & Gesellschaft'
+  },
+  {
+    handle: '@AbstractDocumentary',
+    name: 'Abstract',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Investigativ-Doku',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Ruhige, cineastische Geschichts- und Recherche-Dokus auf LEMMiNO-Niveau'
+  },
+  {
+    handle: '@PrimalSpace',
+    name: 'Primal Space',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Raumfahrt & Technik',
+    minDurationSec: 420,
+    maxDurationSec: 3600,
+    description: 'Aufwendig animierte Dokumentationen rund um Raumfahrt und Ingenieurwesen'
+  },
+  {
+    handle: '@BarelySociable',
+    name: 'Barely Sociable',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Langform-Recherche',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Gründliche Dokumentationen zu historischen, wirtschaftlichen und Netz-Rätseln'
+  },
+  {
+    handle: '@FredrikKnudsen',
+    name: 'Fredrik Knudsen',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Down the Rabbit Hole',
+    minDurationSec: 900,
+    maxDurationSec: 18000,
+    description: 'Episch recherchierte Langform-Dokus zu außergewöhnlichen Menschen & Ereignissen'
+  },
+  {
+    handle: '@SuperEyepatchWolf',
+    name: 'Super Eyepatch Wolf',
+    rubric: 'knowledge',
+    category: 'learning',
+    topic: 'Kultur & Story-Essays',
+    minDurationSec: 600,
+    maxDurationSec: 7200,
+    description: 'Fesselnde Video-Essays über Subkulturen, Medien und ungewöhnliche Biografien'
   },
   {
     handle: '@Defunctland',
